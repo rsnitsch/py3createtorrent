@@ -1,82 +1,5 @@
-﻿py3createtorrent
-================
-
-*Create torrents via command line!*
-
-py3createtorrent is a comprehensive shell/commandline utility for creating torrents (Linux & Windows).
-
-Features
---------
-
-Some of the features:
-
-- supports **BitTorrent v1, v2, and hybrid** torrents (BEP 52)
-- create torrents with **multiple trackers** or **trackerless torrents**
-- **automatically choose the most reliable trackers** from `ngosang/trackerslist <https://github.com/ngosang/trackerslist>`_
-- add **webseeds** to torrents
-- create **private torrents** (disabled DHT, ...)
-- **exclude specific files/folders**
-- exclude files/folders based on **regular expressions**
-- specify **custom piece sizes**
-- specify custom creation dates
-
-Requirements
-------------
-
-py3createtorrent requires at least Python 3.11 and the `bencode.py <https://pypi.org/project/bencode.py/>`_ module.
-
-Installation
-------------
-
-Recommended: Isolated installation using uv or pipx
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Using `uv <https://docs.astral.sh/uv/>`_ or `pipx <https://pipx.pypa.io/>`_ is the recommended way to install
-command line tools like py3createtorrent in an isolated environment without affecting system packages.
-
-.. note::
-
-   You're looking at the documentation of the latest 2.0 release (alpha/unstable). Therefore,
-   the following commands contain special prerelease-options like ``--prerelease``, ``--pre``,
-   and ``--pip-args``.
-
-   Alternatively, you can find the docs for the stable version here (without v2/hybrid torrent support):
-   https://py3createtorrent.readthedocs.io/en/v1.2.1/user.html
-
-**Recommended (isolated CLI installation via uv or pipx):**
-
-Using `uv <https://docs.astral.sh/uv/>`_::
-
-    uv tool install --prerelease=allow py3createtorrent
-    py3createtorrent --help
-
-    # or without installation
-    uvx --prerelease=allow py3createtorrent --help
-
-Using `pipx <https://pipx.pypa.io/>`_::
-
-    pipx install --pip-args="--pre" py3createtorrent
-    py3createtorrent --help
-    
-    # or without installation
-    pipx run --pip-args="--pre" py3createtorrent --help
-
-Via ``pip``::
-
-    pip install --pre py3createtorrent
-    py3createtorrent --help
-
-Alternative: Manual installation
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Alternatively, you can download py3createtorrent manually. Download the desired version from here:
-https://github.com/rsnitsch/py3createtorrent/releases
-
-And then install the dependencies::
-
-  pip install bencode.py
-
-Then you can execute ``py3createtorrent.py`` (it is in the ``src`` folder).
+﻿User Guide
+==========
 
 Basic usage
 -----------
@@ -99,46 +22,8 @@ Full usage guide
 
 Syntax:
 
-.. code-block:: none
-
-    usage: py3createtorrent.py <target> [-t tracker_url] [options ...]
-    
-    py3createtorrent is a command line utility for creating torrents (v1, v2, hybrid).
-    
-    positional arguments:
-      target                File or folder for which to create a torrent
-    
-    options:
-      -h, --help            show this help message and exit
-      -t, --tracker TRACKER_URL
-                            Add one or multiple tracker (announce) URLs (supports 'bestN').
-      --best-trackers-url URL
-                            URL used to fetch trackers when using 'bestN'. [default:
-                            https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_best.txt]
-      --node HOST,PORT      Add one or multiple DHT bootstrap nodes.
-      --webseed WEBSEED_URL
-                            Add one or multiple HTTP/FTP URLs as seeds (GetRight-style).
-      -p, --piece-length PIECE_LENGTH
-                            Set piece size in KiB (must be a power of two). [default: 0 = automatic]
-      -P, --private         Set the private flag to disable DHT and PEX.
-      --protocol {v1,v2,hybrid}
-                            BitTorrent protocol version to generate. [default: hybrid]
-      -o, --output PATH     Set the filename and/or output directory of the created file. [default: <name>.torrent]
-      -e, --exclude PATH    Exclude a specific path (can be repeated to exclude multiple paths).
-      --exclude-pattern REGEXP
-                            Exclude paths matching a regular expression (can be repeated to use multiple patterns).
-      --exclude-pattern-ci REGEXP
-                            Same as --exclude-pattern but case-insensitive.
-      -n, --name NAME       Set the name of the torrent. [default: <basename of target>]
-      -c, --comment COMMENT
-                            Add a comment.
-      -s, --source SOURCE   Add a source tag.
-      -d, --date TIMESTAMP  Overwrite creation date. Expects a unix timestamp. Specify -2 to disable creation date completely. [default: -1 = current date and
-                            time]
-      --no-created-by       Omit the 'created by' field from the torrent metainfo.
-      --threads N           Number of worker threads used for hashing. [default: automatic]
-      -v, --verbose         Enable debug logging output.
-      --version             show program's version number and exit
+.. literalinclude:: _generated/cli_help.txt
+   :language: none
 
 Protocol version (``--protocol``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -183,6 +68,26 @@ Trackerless torrents
 You can create a trackerless torrent by not specifying any tracker URLs at all (i.e. don't
 use the ``-t`` switch at all).
 
+Output path (``-o``, ``--output``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The output path is either the directory in which the .torrent file should be
+saved or the complete path to the destination .torrent file. In the former
+case, the name of the .torrent file is deduced from the input's name (i.e.
+the input directory's or file's name), unless this name is explicitly
+overwritten (using the ``-n`` switch). (In the latter case, the name of the
+.torrent file is itself specified by the output path.)
+
+By default, py3createtorrent uses the current working directory as the output
+directory.
+
+Overwrite (``--overwrite``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+If the output .torrent file already exists, py3createtorrent will abort by default.
+You can automatically replace/overwrite existing .torrent files with the ``--overwrite``
+option.
+
 .. _best_trackers_url:
 
 Best trackers URL (``--best-trackers-url``)
@@ -198,26 +103,6 @@ The default URL is::
 Example::
 
     py3createtorrent -t best5 --best-trackers-url https://ngosang.github.io/trackerslist/trackers_best_ip.txt my_data_folder/
-
-Specifying DHT bootstrap nodes (``--node``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-One or multiple DHT bootstrap nodes can be specified using the ``--node`` switch. Each bootstrap node must be
-specified in the form ``host,port``. Just like ``-t``, the ``--node`` switch can be used repeatedly in order
-to specify multiple DHT bootstrap nodes.
-
-Example::
-
-    py3createtorrent --node router.bittorrent.com,8991 --node second.node.com,1337 my_data_folder/
-
-It is recommended to specify some DHT bootstrap nodes for trackerless torrents.
-
-Webseeds (``--webseed``)
-^^^^^^^^^^^^^^^^^^^^^^^^
-
-One or multiple HTTP/FTP URLs can be added as GetRight-style webseeds (stored in the ``url-list`` field)::
-
-    py3createtorrent --webseed https://example.com/files/ my_data_folder/
 
 Piece size (``-p``, ``--piece-length``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -291,27 +176,6 @@ private trackers that forbid their torrent files from being uploaded elsewhere,
 it ensures that torrent files uploaded to the tracker from a different source
 are unique to the private tracker.
 
-Verbose (``-v``, ``--verbose``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Verbose mode makes py3createtorrent report about the individual steps it is
-undertaking while creating the .torrent file.
-
-This is particularly useful for debugging purposes.
-
-Output path (``-o``, ``--output``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-The output path is either the directory in which the .torrent file should be
-saved or the complete path to the destination .torrent file. In the former
-case, the name of the .torrent file is deduced from the input's name (i.e.
-the input directory's or file's name), unless this name is explicitly
-overwritten (using the ``-n`` switch). (In the latter case, the name of the
-.torrent file is itself specified by the output path.)
-
-By default, py3createtorrent uses the current working directory as the output
-directory.
-
 Exclude path (``-e``, ``--exclude``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -331,17 +195,57 @@ using forward slashes (``/``).
 The switches may be used repeatedly to specify multiple exclusion patterns.
 Use ``--exclude-pattern-ci`` for case-insensitive matching.
 
+Example (how to exclude all ``.jpg`` files)::
+
+    py3createtorrent --exclude-pattern "\.(jpg|JPG)$" -t best3 my_folder/
+
+    # The case-insensitive variant allows for a simpler regular expression:
+    py3createtorrent --exclude-pattern-ci "\.jpg$" -t best3 my_folder/
+
 Creation date (``-d``, ``--date``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 This switch allows you to overwrite the creation date saved in the .torrent
-file. You can fake any creation date you like.
+file. By default, the current date and time (``now``) is used.
 
-The creation date is specified as `UNIX timestamp
-<https://en.wikipedia.org/wiki/Unix_time>`_.
+The creation date can be specified in any of the following formats:
 
-You can disable storing a creation date altogether by providing a timestamp
-of -2.
+* An `ISO 8601 <https://en.wikipedia.org/wiki/ISO_8601>`_ date/time string,
+  such as ``"2026-11-28 14:30"``, ``"2026-11-28"``, or
+  ``"2026-11-28T14:30:00Z"``. Dates without an explicit timezone or offset are
+  interpreted in your local system timezone and converted to UTC.
+* A non-negative `UNIX timestamp
+  <https://en.wikipedia.org/wiki/Unix_time>`_ (UTC).
+* ``now`` to use the current date and time (default).
+* ``disabled`` to omit the creation date from the .torrent file altogether.
+
+Specifying DHT bootstrap nodes (``--node``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+One or multiple DHT bootstrap nodes can be specified using the ``--node`` switch. Each bootstrap node must be
+specified in the form ``host,port``. Just like ``-t``, the ``--node`` switch can be used repeatedly in order
+to specify multiple DHT bootstrap nodes.
+
+Example::
+
+    py3createtorrent --node router.bittorrent.com,8991 --node second.node.com,1337 my_data_folder/
+
+It is recommended to specify some DHT bootstrap nodes for trackerless torrents.
+
+Webseeds (``--webseed``)
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+One or multiple HTTP/FTP URLs can be added as GetRight-style webseeds (stored in the ``url-list`` field)::
+
+    py3createtorrent --webseed https://example.com/files/ my_data_folder/
+
+Verbose (``-v``, ``--verbose``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Verbose mode makes py3createtorrent report about the individual steps it is
+undertaking while creating the .torrent file.
+
+This is particularly useful for debugging purposes.
 
 Name (``-n``, ``--name``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -367,8 +271,8 @@ Threads (``--threads``)
 
 Set the number of worker threads used for hashing files. Must be at least ``1``.
 
-By default, the thread count is chosen automatically based on the
-available CPU cores (up to 32). Set this to ``1`` to enforce sequential
+By default, the thread count is chosen automatically based on the available
+logical CPU cores on your system (up to 32). Set this to ``1`` to enforce sequential
 disk reads, which can improve throughput on spinning hard drives (HDDs).
 
 Examples

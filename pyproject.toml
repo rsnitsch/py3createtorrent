@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0"]  # required for PEP 639 license-String
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "py3createtorrent"
-version = "2.0.0a2"
+version = "2.0.0b1"
 description = "Create torrents via command line!"
 readme = "README.md"
 license = "LGPL-3.0-or-later"
@@ -14,7 +14,7 @@ authors = [
 ]
 keywords = ["torrents", "commandline", "shell", "script"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: End Users/Desktop",
     "Intended Audience :: System Administrators",
@@ -47,14 +47,21 @@ py-modules = ["py3createtorrent"]
 [dependency-groups]
 dev = [
     "cachedir-tag>=0.0.5",
-    "faker",
+    "faker>=40.63",
     "libtorrent>=2.0.10; python_version < '3.14'",
-    "matplotlib",
-    "pandas",
     "pip-audit>=2.10.1",
     "pytest>=8.0",
+    "pytest-cov>=7.1.0",
     "sphinx~=9.2; python_version >= '3.13'",
 ]
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+show_missing = true
+#fail_under = 80
 
 [tool.pyright]
 pythonVersion = "3.11"

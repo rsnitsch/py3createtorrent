@@ -1,3 +1,5 @@
+:tocdepth: 2
+
 Changelog
 =========
 
@@ -10,9 +12,13 @@ Version 2.0.0
   ``--protocol {v1,v2,hybrid}`` option (default: ``hybrid``).
 - added: ``--best-trackers-url`` CLI option to override the source URL used when resolving ``bestN`` tracker shortcuts.
 - added: ``--no-created-by`` CLI option to omit the ``created by`` metainfo field.
+- added: ``--overwrite`` CLI option to allow replacing existing ``.torrent`` files (replaces the old ``--force`` option).
+- changed: ``-d`` / ``--date`` now accepts ISO 8601 date/time strings (e.g. ``"2026-11-28 14:30"``), ``now`` (default),
+  and ``disabled`` (replacing the magic values ``-1`` and ``-2``), in addition to non-negative UNIX timestamps.
 - changed: ``--exclude-pattern`` and ``--exclude-pattern-ci`` now match against POSIX-normalized paths relative to
   the target root instead of absolute system paths.
-- changed: existing ``.torrent`` files will always be overwritten without asking the user.
+- changed: reorganized ``--help`` CLI options into logical sections for improved readability (all existing flags remain
+  compatible).
 - removed: options ``--md5``, ``-f`` / ``--force``, and ``-q`` / ``--quiet``.
 - removed: configuration file support (``.py3createtorrent.cfg`` / ``--config``) and tracker abbreviations in favor
   of explicit CLI options.
@@ -24,7 +30,8 @@ Version 2.0.0
   - switched from ``pipenv`` / ``Pipfile`` to ``uv`` / ``pyproject.toml``.
   - locked dependencies are now tracked in the repo (``uv.lock``).
   - Python version is pinned to 3.13 via ``.python-version`` (respected by ``uv``).
-  - implemented completely new test suite ``tests/test_integration.py``.
+  - implemented a completely new, modular ``pytest`` test suite (unit, API, CLI, and offline ``libtorrent``
+    integration tests).
 
 Version 1.2.1
 -------------
@@ -36,7 +43,7 @@ Version 1.2.1
   compatible with the console's codec. See `#33 <https://github.com/rsnitsch/py3createtorrent/issues/33>`_.
 
 Version 1.2.1b1 (beta)
-----------------------
+^^^^^^^^^^^^^^^^^^^^^^
 
 *Release date: 2024/02/13*
 

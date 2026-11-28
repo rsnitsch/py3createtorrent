@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Create torrents via command line!
+Create torrents via command line — classic v1, modern v2 or hybrid (BEP 52).
 
 Copyright (C) 2010-2026 Robert Nitsch
 Licensed according to LGPL v3.
@@ -33,7 +33,7 @@ def _get_version() -> str:
     try:
         # Installed as a package (uv tool, pipx, pip, editable install)
         return version("py3createtorrent")
-    except PackageNotFoundError:
+    except PackageNotFoundError:  # pragma: no cover
         # src/py3createtorrent.py is executed directly
         pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
         if pyproject.is_file():
@@ -47,7 +47,7 @@ __version__ = _get_version()
 
 try:
     from bencodepy import encode as bencode
-except ImportError as exc:
+except ImportError:  # pragma: no cover
     sys.exit("ERROR: bencodepy module could not be imported.\nPlease install it using: pip install bencode.py")
 
 
@@ -92,10 +92,11 @@ class TorrentSpec:
     protocol: ProtocolVersion = ProtocolVersion.HYBRID
     threads: int | None = None
     output: Path | None = None
+    overwrite: bool = False
     name: str | None = None
     comment: str | None = None
     source: str | None = None
-    date: int | None = None
+    date: int | str | None = None
     created_by: bool = True
 
 
@@ -234,7 +235,9 @@ def _hash_file_slice(
                         v2_bytes_in_block += take
                         offset += take
 
-                        if v2_bytes_in_block == BLOCK_SIZE:
+                        # Defensive code against exotic file systems where a read NOT at EOF
+                        # does not return the requested number of bytes.
+                        if v2_bytes_in_block == BLOCK_SIZE:  # pragma: no cover
                             v2_current_piece_blocks.append(v2_block_hasher.digest())
                             v2_block_hasher = hashlib.sha256()
                             v2_bytes_in_block = 0
@@ -330,7 +333,10 @@ def hash_files(
     Hash all files in a single pass over disk I/O using a ThreadPoolExecutor,
     computing v1 SHA-1 pieces/files and/or v2 SHA-256 Merkle roots and piece layers.
     """
-    workers = max_workers or min(32, (os.cpu_count() or 4))
+    cpu_count = os.cpu_count()
+    if cpu_count is None and max_workers is None:
+        logger.warning("Cannot determine the number of logical CPUs. Using 4 threads as fallback...")
+    workers = max_workers or min(32, (cpu_count or 4))
 
     # Target ~16 MiB per parallel slice, always aligned to piece_length
     pieces_per_slice = max(1, (16 * MIB) // piece_length)
@@ -587,6 +593,45 @@ def resolve_trackers(raw_trackers: list[str], best_trackers_url: str) -> list[st
     return list(dict.fromkeys(resolved))
 
 
+def parse_date(value: int | str | None) -> int | None:
+    """
+    Parse a date specification into a UTC Unix timestamp, or None if disabled.
+    Accepts 'now', 'disabled', non-negative Unix timestamps, or ISO 8601 strings.
+    """
+    if value is None:
+        return None
+
+    if isinstance(value, int):
+        if value < 0:
+            raise ValueError(f"Invalid date: Negative timestamp values are not allowed (got {value}).")
+        return value
+
+    normalized = value.strip().lower()
+    if normalized == "now":
+        return int(time.time())
+    if normalized == "disabled":
+        return None
+
+    # Keep support for raw Unix timestamps for power users and scripts
+    if normalized.isdigit():
+        return int(normalized)
+
+    try:
+        # Python 3.11+ natively supports YYYY-MM-DD, YYYY-MM-DD HH:MM[:SS], 'T', 'Z', and offsets
+        dt = datetime.datetime.fromisoformat(value.strip())
+    except ValueError as exc:
+        raise ValueError(
+            f"Invalid date '{value}'. Expected 'now', 'disabled', a Unix timestamp, "
+            "or an ISO 8601 date (e.g. '2026-11-28 14:30')."
+        ) from exc
+
+    # Naive datetimes are interpreted in the local system timezone and converted to UTC
+    timestamp = int(dt.timestamp())
+    if timestamp < 0:
+        raise ValueError(f"Invalid date '{value}': Dates before 1970-01-01 UTC are not supported.")
+    return timestamp
+
+
 def parse_nodes(raw_nodes: list[str], private: bool) -> list[list[str | int]]:
     """
     Validate and parse DHT bootstrap nodes given as 'host,port'.
@@ -700,6 +745,10 @@ def create_torrent(spec: TorrentSpec) -> tuple[Path, dict[str, Any], int]:
     if spec.threads is not None and spec.threads < 1:
         raise ValueError(f"Thread count must be at least 1 (got {spec.threads}).")
 
+    output_path = resolve_output_path(spec.output, info["name"])
+    if not spec.overwrite and output_path.exists():
+        raise FileExistsError(f"Output file already exists: '{output_path}' (use --overwrite to replace it).")
+
     # 1. Hash the files for v1 and/or v2.
     v1_pieces, v1_files, piece_layers = hash_files(
         entries=entries,
@@ -731,15 +780,9 @@ def create_torrent(spec: TorrentSpec) -> tuple[Path, dict[str, Any], int]:
     if spec.created_by:
         metainfo["created by"] = f"py3createtorrent v{__version__}"
 
-    if spec.date is None or spec.date == -1:
-        metainfo["creation date"] = int(time.time())
-    elif spec.date >= 0:
-        metainfo["creation date"] = spec.date
-    elif spec.date != -2:
-        raise ValueError(
-            "Invalid date: Negative timestamp values are not allowed "
-            "(use -1 or None for current date, or -2 to omit creation date)."
-        )
+    creation_date = parse_date(spec.date)
+    if creation_date is not None:
+        metainfo["creation date"] = creation_date
 
     if spec.comment:
         metainfo["comment"] = spec.comment
@@ -759,8 +802,11 @@ def create_torrent(spec: TorrentSpec) -> tuple[Path, dict[str, Any], int]:
         metainfo["url-list"] = webseeds
 
     output_path = resolve_output_path(spec.output, info["name"])
+
     logger.debug("Writing torrent file to: %s", output_path)
-    output_path.write_bytes(bencode(metainfo))
+    mode = "wb" if spec.overwrite else "xb"
+    with output_path.open(mode) as fh:
+        fh.write(bencode(metainfo))
 
     return output_path, metainfo, total_size
 
@@ -810,7 +856,7 @@ def print_summary(metainfo: dict[str, Any], total_size: int, protocol: ProtocolV
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="py3createtorrent is a command line utility for creating torrents (v1, v2, hybrid).",
+        description="Create classic v1, modern v2 or hybrid torrents (BEP 52).",
         usage="%(prog)s <target> [-t tracker_url] [options ...]",
         epilog=f"You are using py3createtorrent v{__version__}",
     )
@@ -820,7 +866,48 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=Path,
         help="File or folder for which to create a torrent",
     )
-    parser.add_argument(
+
+    # 1. Output & Protocol
+    core_group = parser.add_argument_group("output & protocol options")
+    core_group.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="Set the filename and/or output directory of the created file. [default: <name>.torrent]",
+    )
+    core_group.add_argument(
+        "--overwrite",
+        action="store_true",
+        default=False,
+        help="Overwrite existing .torrent files instead of aborting.",
+    )
+    core_group.add_argument(
+        "--protocol",
+        type=ProtocolVersion,
+        choices=list(ProtocolVersion),
+        default=ProtocolVersion.HYBRID,
+        help="BitTorrent protocol version to generate. [default: hybrid]",
+    )
+    core_group.add_argument(
+        "-p",
+        "--piece-length",
+        type=int,
+        default=0,
+        help="Set piece size in KiB (must be a power of two). [default: 0 = automatic]",
+    )
+    core_group.add_argument(
+        "-P",
+        "--private",
+        action="store_true",
+        default=False,
+        help="Set the private flag to disable DHT and PEX.",
+    )
+
+    # 2. Trackers, Nodes & Webseeds
+    network_group = parser.add_argument_group("tracker & peer discovery options")
+    network_group.add_argument(
         "-t",
         "--tracker",
         metavar="TRACKER_URL",
@@ -829,14 +916,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=[],
         help="Add one or multiple tracker (announce) URLs (supports 'bestN').",
     )
-    parser.add_argument(
+    network_group.add_argument(
         "--best-trackers-url",
         metavar="URL",
         type=str,
         default=DEFAULT_BEST_TRACKERS_URL,
         help=f"URL used to fetch trackers when using 'bestN'. [default: {DEFAULT_BEST_TRACKERS_URL}]",
     )
-    parser.add_argument(
+    network_group.add_argument(
         "--node",
         metavar="HOST,PORT",
         action="append",
@@ -844,7 +931,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=[],
         help="Add one or multiple DHT bootstrap nodes.",
     )
-    parser.add_argument(
+    network_group.add_argument(
         "--webseed",
         metavar="WEBSEED_URL",
         action="append",
@@ -852,36 +939,48 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=[],
         help="Add one or multiple HTTP/FTP URLs as seeds (GetRight-style).",
     )
-    parser.add_argument(
-        "-p",
-        "--piece-length",
-        type=int,
-        default=0,
-        help="Set piece size in KiB (must be a power of two). [default: 0 = automatic]",
+
+    # 3. Torrent Metainfo
+    meta_group = parser.add_argument_group("metainfo options")
+    meta_group.add_argument(
+        "-n",
+        "--name",
+        type=str,
+        default=None,
+        help="Set the name of the torrent. [default: <basename of target>]",
     )
-    parser.add_argument(
-        "-P",
-        "--private",
+    meta_group.add_argument(
+        "-c",
+        "--comment",
+        type=str,
+        default=None,
+        help="Add a comment.",
+    )
+    meta_group.add_argument(
+        "-s",
+        "--source",
+        type=str,
+        default=None,
+        help="Add a source tag.",
+    )
+    meta_group.add_argument(
+        "-d",
+        "--date",
+        type=str,
+        default="now",
+        metavar="DATE",
+        help="'now', 'disabled', a date like '2026-11-28 14:30' or a UNIX timestamp. [default: now]",
+    )
+    meta_group.add_argument(
+        "--no-created-by",
         action="store_true",
         default=False,
-        help="Set the private flag to disable DHT and PEX.",
+        help="Omit the 'created by' field from the torrent metainfo.",
     )
-    parser.add_argument(
-        "--protocol",
-        type=ProtocolVersion,
-        choices=list(ProtocolVersion),
-        default=ProtocolVersion.HYBRID,
-        help="BitTorrent protocol version to generate. [default: hybrid]",
-    )
-    parser.add_argument(
-        "-o",
-        "--output",
-        type=Path,
-        default=None,
-        metavar="PATH",
-        help="Set the filename and/or output directory of the created file. [default: <name>.torrent]",
-    )
-    parser.add_argument(
+
+    # 4. File Filtering
+    filter_group = parser.add_argument_group("file exclusion options")
+    filter_group.add_argument(
         "-e",
         "--exclude",
         type=Path,
@@ -891,7 +990,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         metavar="PATH",
         help="Exclude a specific path (can be repeated to exclude multiple paths).",
     )
-    parser.add_argument(
+    filter_group.add_argument(
         "--exclude-pattern",
         type=str,
         action="append",
@@ -900,7 +999,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         metavar="REGEXP",
         help="Exclude paths matching a regular expression (can be repeated to use multiple patterns).",
     )
-    parser.add_argument(
+    filter_group.add_argument(
         "--exclude-pattern-ci",
         type=str,
         action="append",
@@ -909,57 +1008,24 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         metavar="REGEXP",
         help="Same as --exclude-pattern but case-insensitive.",
     )
-    parser.add_argument(
-        "-n",
-        "--name",
-        type=str,
-        default=None,
-        help="Set the name of the torrent. [default: <basename of target>]",
-    )
-    parser.add_argument(
-        "-c",
-        "--comment",
-        type=str,
-        default=None,
-        help="Add a comment.",
-    )
-    parser.add_argument(
-        "-s",
-        "--source",
-        type=str,
-        default=None,
-        help="Add a source tag.",
-    )
-    parser.add_argument(
-        "-d",
-        "--date",
-        type=int,
-        default=-1,
-        metavar="TIMESTAMP",
-        help="Overwrite creation date. Expects a unix timestamp. "
-        "Specify -2 to disable creation date completely. [default: -1 = current date and time]",
-    )
-    parser.add_argument(
-        "--no-created-by",
-        action="store_true",
-        default=False,
-        help="Omit the 'created by' field from the torrent metainfo.",
-    )
-    parser.add_argument(
+
+    # 5. Execution & Info
+    misc_group = parser.add_argument_group("execution & general options")
+    misc_group.add_argument(
         "--threads",
         type=int,
         default=None,
         metavar="N",
         help="Number of worker threads used for hashing. [default: automatic]",
     )
-    parser.add_argument(
+    misc_group.add_argument(
         "-v",
         "--verbose",
         action="store_true",
         default=False,
         help="Enable debug logging output.",
     )
-    parser.add_argument(
+    misc_group.add_argument(
         "--version",
         action="version",
         version=f"py3createtorrent v{__version__}",
@@ -968,8 +1034,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def main() -> None:
-    args = parse_args()
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
 
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.WARNING,
@@ -992,6 +1058,7 @@ def main() -> None:
         protocol=args.protocol,
         threads=args.threads,
         output=args.output,
+        overwrite=args.overwrite,
         name=args.name,
         comment=args.comment,
         source=args.source,
@@ -1008,7 +1075,7 @@ def main() -> None:
     print_summary(metainfo, total_size, spec.protocol)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     try:
         main()
     except KeyboardInterrupt:
