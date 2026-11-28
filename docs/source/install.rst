@@ -41,13 +41,3 @@ Via ``pip``::
 
     pip install --pre py3createtorrent
     py3createtorrent --help
-
-Alternative: Manual installation
---------------------------------
-
-Alternatively, you can download py3createtorrent manually from the
-`GitHub releases page <https://github.com/rsnitsch/py3createtorrent/releases>`_, install the dependency::
-
-    pip install bencode.py
-
-and execute ``py3createtorrent.py`` directly from the ``src`` folder.

@@ -1,7 +1,3 @@
-[build-system]
-requires = ["setuptools>=77.0"]  # required for PEP 639 license-String
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "py3createtorrent"
 version = "2.0.0b1"
@@ -40,9 +36,9 @@ Documentation = "https://py3createtorrent.readthedocs.io/en/latest/user.html"
 "Bug Reports" = "https://github.com/rsnitsch/py3createtorrent/issues"
 Source = "https://github.com/rsnitsch/py3createtorrent"
 
-[tool.setuptools]
-package-dir = {"" = "src"}
-py-modules = ["py3createtorrent"]
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
