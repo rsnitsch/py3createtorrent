@@ -10,6 +10,8 @@ Version 2.0.0
   ``--protocol {v1,v2,hybrid}`` option (default: ``hybrid``).
 - added: ``--best-trackers-url`` CLI option to override the source URL used when resolving ``bestN`` tracker shortcuts.
 - added: ``--no-created-by`` CLI option to omit the ``created by`` metainfo field.
+- changed: ``-d`` / ``--date`` now accepts ISO 8601 date/time strings (e.g. ``"2026-11-28 14:30"``), ``now`` (default),
+  and ``disabled`` (replacing the magic values ``-1`` and ``-2``), in addition to non-negative UNIX timestamps.
 - changed: ``--exclude-pattern`` and ``--exclude-pattern-ci`` now match against POSIX-normalized paths relative to
   the target root instead of absolute system paths.
 - changed: existing ``.torrent`` files will always be overwritten without asking the user.

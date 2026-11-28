@@ -101,7 +101,7 @@ Syntax:
 
 .. code-block:: none
 
-    usage: py3createtorrent.py <target> [-t tracker_url] [options ...]
+    usage: py3createtorrent <target> [-t tracker_url] [options ...]
     
     py3createtorrent is a command line utility for creating torrents (v1, v2, hybrid).
     
@@ -133,8 +133,7 @@ Syntax:
       -c, --comment COMMENT
                             Add a comment.
       -s, --source SOURCE   Add a source tag.
-      -d, --date TIMESTAMP  Overwrite creation date. Expects a unix timestamp. Specify -2 to disable creation date completely. [default: -1 = current date and
-                            time]
+      -d, --date DATE       'now', 'disabled', a date like '2026-11-28 14:30' or a UNIX timestamp. [default: now]
       --no-created-by       Omit the 'created by' field from the torrent metainfo.
       --threads N           Number of worker threads used for hashing. [default: automatic]
       -v, --verbose         Enable debug logging output.
@@ -342,13 +341,18 @@ Creation date (``-d``, ``--date``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 This switch allows you to overwrite the creation date saved in the .torrent
-file. You can fake any creation date you like.
+file. By default, the current date and time (``now``) is used.
 
-The creation date is specified as `UNIX timestamp
-<https://en.wikipedia.org/wiki/Unix_time>`_.
+The creation date can be specified in any of the following formats:
 
-You can disable storing a creation date altogether by providing a timestamp
-of -2.
+* An `ISO 8601 <https://en.wikipedia.org/wiki/ISO_8601>`_ date/time string,
+  such as ``"2026-11-28 14:30"``, ``"2026-11-28"``, or
+  ``"2026-11-28T14:30:00Z"``. Dates without an explicit timezone or offset are
+  interpreted in your local system timezone and converted to UTC.
+* A non-negative `UNIX timestamp
+  <https://en.wikipedia.org/wiki/Unix_time>`_ (UTC).
+* ``now`` to use the current date and time (default).
+* ``disabled`` to omit the creation date from the .torrent file altogether.
 
 Name (``-n``, ``--name``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^

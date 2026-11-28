@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import datetime
 import logging
+import time
 from contextlib import AbstractContextManager
 from pathlib import Path
 from typing import Any
@@ -34,20 +36,77 @@ def test_custom_name(sample_file: Path, tmp_path: Path) -> None:
         create_torrent(invalid_spec)
 
 
-def test_date(sample_file: Path, tmp_path: Path) -> None:
-    spec = TorrentSpec(target=sample_file, output=tmp_path, date=1337)
+@pytest.mark.parametrize(
+    ("date_input", "expected"),
+    [
+        pytest.param(1337, 1337, id="int_timestamp"),
+        pytest.param(0, 0, id="int_epoch_zero"),
+        pytest.param("1337", 1337, id="str_timestamp"),
+        pytest.param(" 1337 ", 1337, id="str_timestamp_whitespace"),
+        pytest.param(
+            "2026-11-28T14:30:00Z",
+            int(datetime.datetime(2026, 11, 28, 14, 30, 0, tzinfo=datetime.UTC).timestamp()),
+            id="iso_utc_z",
+        ),
+        pytest.param(
+            "2026-11-28T15:30:00+01:00",
+            int(datetime.datetime(2026, 11, 28, 14, 30, 0, tzinfo=datetime.UTC).timestamp()),
+            id="iso_with_offset",
+        ),
+        pytest.param(
+            "2026-11-28 14:30",
+            int(datetime.datetime(2026, 11, 28, 14, 30).timestamp()),
+            id="iso_local_minutes",
+        ),
+        pytest.param(
+            "2026-11-28",
+            int(datetime.datetime(2026, 11, 28).timestamp()),
+            id="iso_local_date_only",
+        ),
+    ],
+)
+def test_date(
+    sample_file: Path,
+    tmp_path: Path,
+    date_input: int | str,
+    expected: int,
+) -> None:
+    spec = TorrentSpec(target=sample_file, output=tmp_path, date=date_input)
     _, metainfo, _ = create_torrent(spec)
-    assert metainfo.get("creation date") == 1337
+    assert metainfo.get("creation date") == expected
 
 
-def test_date_disabled(sample_file: Path, tmp_path: Path) -> None:
-    spec = TorrentSpec(target=sample_file, output=tmp_path, date=-2)
+def test_date_now(sample_file: Path, tmp_path: Path) -> None:
+    before = int(time.time())
+    spec = TorrentSpec(target=sample_file, output=tmp_path, date="now")
+    _, metainfo, _ = create_torrent(spec)
+    after = int(time.time())
+
+    creation_date = metainfo.get("creation date")
+    assert isinstance(creation_date, int)
+    assert before <= creation_date <= after
+
+
+@pytest.mark.parametrize("date_input", [None, "disabled", " DISABLED "])
+def test_date_disabled(sample_file: Path, tmp_path: Path, date_input: str | None) -> None:
+    spec = TorrentSpec(target=sample_file, output=tmp_path, date=date_input)
     _, metainfo, _ = create_torrent(spec)
     assert "creation date" not in metainfo
 
 
-def test_date_invalid(sample_file: Path, tmp_path: Path) -> None:
-    spec = TorrentSpec(target=sample_file, output=tmp_path, date=-3)
+@pytest.mark.parametrize(
+    "invalid_date",
+    [
+        pytest.param(-1, id="negative_int"),
+        pytest.param("-1", id="negative_str"),
+        pytest.param("", id="empty_str"),
+        pytest.param("not-a-date", id="garbage_str"),
+        pytest.param("2026-13-45", id="invalid_calendar_date"),
+        pytest.param("1969-12-31T23:59:59Z", id="before_unix_epoch"),
+    ],
+)
+def test_date_invalid(sample_file: Path, tmp_path: Path, invalid_date: int | str) -> None:
+    spec = TorrentSpec(target=sample_file, output=tmp_path, date=invalid_date)
     with pytest.raises(ValueError, match="Invalid date"):
         create_torrent(spec)
 
