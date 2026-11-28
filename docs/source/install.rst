@@ -8,7 +8,7 @@ py3createtorrent requires Python 3.11 or newer and the `bencode.py <https://pypi
 
 .. note::
 
-   You're looking at the documentation of the latest 2.0 release (alpha/unstable). Therefore,
+   You're looking at the documentation of the latest 2.0 release (beta). Therefore,
    the following commands contain special prerelease options like ``--prerelease``, ``--pre``,
    and ``--pip-args``.
 
