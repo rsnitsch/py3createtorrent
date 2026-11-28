@@ -163,4 +163,4 @@ System specs:
 - 16 GB DDR5 RAM
 - Micron 2400 SSD
 
-The benchmarking code is in ``.\benchmark.ps1``.
+The benchmarking code is in ``scripts/benchmark.ps1``.
