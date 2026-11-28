@@ -854,6 +854,7 @@ dev = [
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "sphinx", marker = "python_full_version >= '3.13'" },
+    { name = "typing-extensions" },
 ]
 
 [package.metadata]
@@ -868,6 +869,7 @@ dev = [
     { name = "pytest", specifier = ">=8.0" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "sphinx", marker = "python_full_version >= '3.13'", specifier = "~=9.2" },
+    { name = "typing-extensions", specifier = ">=4.16.0" },
 ]
 
 [[package]]
