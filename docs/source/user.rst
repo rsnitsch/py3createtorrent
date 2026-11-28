@@ -145,6 +145,19 @@ Trackerless torrents
 You can create a trackerless torrent by not specifying any tracker URLs at all (i.e. don't
 use the ``-t`` switch at all).
 
+Output path (``-o``, ``--output``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The output path is either the directory in which the .torrent file should be
+saved or the complete path to the destination .torrent file. In the former
+case, the name of the .torrent file is deduced from the input's name (i.e.
+the input directory's or file's name), unless this name is explicitly
+overwritten (using the ``-n`` switch). (In the latter case, the name of the
+.torrent file is itself specified by the output path.)
+
+By default, py3createtorrent uses the current working directory as the output
+directory.
+
 .. _best_trackers_url:
 
 Best trackers URL (``--best-trackers-url``)
@@ -160,26 +173,6 @@ The default URL is::
 Example::
 
     py3createtorrent -t best5 --best-trackers-url https://ngosang.github.io/trackerslist/trackers_best_ip.txt my_data_folder/
-
-Specifying DHT bootstrap nodes (``--node``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-One or multiple DHT bootstrap nodes can be specified using the ``--node`` switch. Each bootstrap node must be
-specified in the form ``host,port``. Just like ``-t``, the ``--node`` switch can be used repeatedly in order
-to specify multiple DHT bootstrap nodes.
-
-Example::
-
-    py3createtorrent --node router.bittorrent.com,8991 --node second.node.com,1337 my_data_folder/
-
-It is recommended to specify some DHT bootstrap nodes for trackerless torrents.
-
-Webseeds (``--webseed``)
-^^^^^^^^^^^^^^^^^^^^^^^^
-
-One or multiple HTTP/FTP URLs can be added as GetRight-style webseeds (stored in the ``url-list`` field)::
-
-    py3createtorrent --webseed https://example.com/files/ my_data_folder/
 
 Piece size (``-p``, ``--piece-length``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -253,27 +246,6 @@ private trackers that forbid their torrent files from being uploaded elsewhere,
 it ensures that torrent files uploaded to the tracker from a different source
 are unique to the private tracker.
 
-Verbose (``-v``, ``--verbose``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Verbose mode makes py3createtorrent report about the individual steps it is
-undertaking while creating the .torrent file.
-
-This is particularly useful for debugging purposes.
-
-Output path (``-o``, ``--output``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-The output path is either the directory in which the .torrent file should be
-saved or the complete path to the destination .torrent file. In the former
-case, the name of the .torrent file is deduced from the input's name (i.e.
-the input directory's or file's name), unless this name is explicitly
-overwritten (using the ``-n`` switch). (In the latter case, the name of the
-.torrent file is itself specified by the output path.)
-
-By default, py3createtorrent uses the current working directory as the output
-directory.
-
 Exclude path (``-e``, ``--exclude``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -316,6 +288,34 @@ The creation date can be specified in any of the following formats:
   <https://en.wikipedia.org/wiki/Unix_time>`_ (UTC).
 * ``now`` to use the current date and time (default).
 * ``disabled`` to omit the creation date from the .torrent file altogether.
+
+Specifying DHT bootstrap nodes (``--node``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+One or multiple DHT bootstrap nodes can be specified using the ``--node`` switch. Each bootstrap node must be
+specified in the form ``host,port``. Just like ``-t``, the ``--node`` switch can be used repeatedly in order
+to specify multiple DHT bootstrap nodes.
+
+Example::
+
+    py3createtorrent --node router.bittorrent.com,8991 --node second.node.com,1337 my_data_folder/
+
+It is recommended to specify some DHT bootstrap nodes for trackerless torrents.
+
+Webseeds (``--webseed``)
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+One or multiple HTTP/FTP URLs can be added as GetRight-style webseeds (stored in the ``url-list`` field)::
+
+    py3createtorrent --webseed https://example.com/files/ my_data_folder/
+
+Verbose (``-v``, ``--verbose``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Verbose mode makes py3createtorrent report about the individual steps it is
+undertaking while creating the .torrent file.
+
+This is particularly useful for debugging purposes.
 
 Name (``-n``, ``--name``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^
