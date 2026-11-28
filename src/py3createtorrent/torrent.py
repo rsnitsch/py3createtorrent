@@ -7,21 +7,17 @@ Licensed according to LGPL v3.
 import datetime
 import logging
 import re
-import sys
 import time
 import urllib.request
 from pathlib import Path
 from typing import Any
 
+from bencodepy import encode as bencode
+
 from ._version import __version__
 from .filesystem import compile_exclude_rules, resolve_output_path, scan_target
 from .hashing import calculate_piece_length, hash_files, is_power_of_two
 from .models import KIB, NAME_PATTERN, SOURCE_PATTERN, FileEntry, ProtocolVersion, TorrentSpec
-
-try:
-    from bencodepy import encode as bencode
-except ImportError:  # pragma: no cover
-    sys.exit("ERROR: bencodepy module could not be imported.\nPlease install it using: pip install bencode.py")
 
 logger = logging.getLogger(__name__)
 
