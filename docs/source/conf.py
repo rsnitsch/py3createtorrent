@@ -12,7 +12,6 @@
 
 import io
 import os
-import sys
 import tomllib
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -20,11 +19,6 @@ from pathlib import Path
 from sphinx.application import Sphinx
 
 from py3createtorrent import parse_args
-
-# If extensions (or modules to document with autodoc) are in another directory,
-# add these directories to sys.path here. If the directory is relative to the
-# documentation root, use os.path.abspath to make it absolute, like shown here.
-sys.path.insert(0, os.path.abspath("../../src"))
 
 # -- General configuration -----------------------------------------------------
 
