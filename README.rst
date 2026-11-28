@@ -1,7 +1,7 @@
 py3createtorrent
 ================
 
-|pypi| |python| |tests| |coverage| |audit| |docs| |license|
+|pypi| |python| |tests| |coverage| |audit| |docs| |uv| |ruff| |license|
 
 .. |pypi| image:: https://img.shields.io/pypi/v/py3createtorrent.svg
    :target: https://pypi.org/project/py3createtorrent/
@@ -26,6 +26,14 @@ py3createtorrent
 .. |docs| image:: https://img.shields.io/readthedocs/py3createtorrent/latest.svg
    :target: https://py3createtorrent.readthedocs.io/en/latest/
    :alt: Documentation Status
+
+.. |uv| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json
+   :target: https://github.com/astral-sh/uv
+   :alt: uv
+
+.. |ruff| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json
+   :target: https://github.com/astral-sh/ruff
+   :alt: Ruff
 
 .. |license| image:: https://img.shields.io/badge/License-LGPL_v3-blue.svg
    :target: https://www.gnu.org/licenses/lgpl-3.0
