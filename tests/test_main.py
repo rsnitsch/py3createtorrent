@@ -14,7 +14,7 @@ def test_main_summary_output(sample_file: Path, tmp_path: Path, capsys: pytest.C
 
     expected_outputs = [
         "Successfully created torrent:",
-        "Name:",
+        "Output:",
         "Protocol:",
         "Size:",
         "Pieces:",

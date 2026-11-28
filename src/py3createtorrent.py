@@ -811,7 +811,7 @@ def create_torrent(spec: TorrentSpec) -> tuple[Path, dict[str, Any], int]:
     return output_path, metainfo, total_size
 
 
-def print_summary(metainfo: dict[str, Any], total_size: int, protocol: ProtocolVersion) -> None:
+def print_summary(output_path: Path, metainfo: dict[str, Any], total_size: int, protocol: ProtocolVersion) -> None:
     """
     Print the classic py3createtorrent summary to stdout.
     """
@@ -839,7 +839,7 @@ def print_summary(metainfo: dict[str, Any], total_size: int, protocol: ProtocolV
     is_private = "yes" if metainfo["info"].get("private") == 1 else "no"
 
     print(
-        f"  Name:                {metainfo['info']['name']}\n"
+        f"  Output:              {output_path}\n"
         f"  Protocol:            {protocol.value}\n"
         f"  Size:                {size_str}\n"
         f"  Pieces:              {piece_count} x {piece_length // KIB} KiB\n"
@@ -1067,12 +1067,12 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     try:
-        _, metainfo, total_size = create_torrent(spec)
+        output_path, metainfo, total_size = create_torrent(spec)
     except (OSError, ValueError, urllib.error.URLError) as exc:
         logger.error("%s", exc)
         sys.exit(1)
 
-    print_summary(metainfo, total_size, spec.protocol)
+    print_summary(output_path, metainfo, total_size, spec.protocol)
 
 
 if __name__ == "__main__":  # pragma: no cover
