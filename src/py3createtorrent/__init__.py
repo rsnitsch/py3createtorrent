@@ -35,7 +35,7 @@ def _get_version() -> str:
         return version("py3createtorrent")
     except PackageNotFoundError:  # pragma: no cover
         # src/py3createtorrent.py is executed directly
-        pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
+        pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
         if pyproject.is_file():
             with pyproject.open("rb") as f:
                 data = tomllib.load(f)
