@@ -16,3 +16,4 @@ plot_whisker.py
 tests/random_folder_benchmark/
 *.torrent
 *.exe
+docs/source/_generated/

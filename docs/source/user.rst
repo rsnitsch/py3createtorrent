@@ -99,45 +99,8 @@ Full usage guide
 
 Syntax:
 
-.. code-block:: none
-
-    usage: py3createtorrent <target> [-t tracker_url] [options ...]
-    
-    py3createtorrent is a command line utility for creating torrents (v1, v2, hybrid).
-    
-    positional arguments:
-      target                File or folder for which to create a torrent
-    
-    options:
-      -h, --help            show this help message and exit
-      -t, --tracker TRACKER_URL
-                            Add one or multiple tracker (announce) URLs (supports 'bestN').
-      --best-trackers-url URL
-                            URL used to fetch trackers when using 'bestN'. [default:
-                            https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_best.txt]
-      --node HOST,PORT      Add one or multiple DHT bootstrap nodes.
-      --webseed WEBSEED_URL
-                            Add one or multiple HTTP/FTP URLs as seeds (GetRight-style).
-      -p, --piece-length PIECE_LENGTH
-                            Set piece size in KiB (must be a power of two). [default: 0 = automatic]
-      -P, --private         Set the private flag to disable DHT and PEX.
-      --protocol {v1,v2,hybrid}
-                            BitTorrent protocol version to generate. [default: hybrid]
-      -o, --output PATH     Set the filename and/or output directory of the created file. [default: <name>.torrent]
-      -e, --exclude PATH    Exclude a specific path (can be repeated to exclude multiple paths).
-      --exclude-pattern REGEXP
-                            Exclude paths matching a regular expression (can be repeated to use multiple patterns).
-      --exclude-pattern-ci REGEXP
-                            Same as --exclude-pattern but case-insensitive.
-      -n, --name NAME       Set the name of the torrent. [default: <basename of target>]
-      -c, --comment COMMENT
-                            Add a comment.
-      -s, --source SOURCE   Add a source tag.
-      -d, --date DATE       'now', 'disabled', a date like '2026-11-28 14:30' or a UNIX timestamp. [default: now]
-      --no-created-by       Omit the 'created by' field from the torrent metainfo.
-      --threads N           Number of worker threads used for hashing. [default: automatic]
-      -v, --verbose         Enable debug logging output.
-      --version             show program's version number and exit
+.. literalinclude:: _generated/cli_help.txt
+   :language: none
 
 Protocol version (``--protocol``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

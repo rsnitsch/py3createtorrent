@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # py3createtorrent documentation build configuration file, created by
 # sphinx-quickstart on Tue Feb 05 20:02:21 2013.
@@ -11,8 +10,15 @@
 # All configuration values have a default; values that are commented out
 # serve to show the default.
 
+import io
 import os
 import sys
+from contextlib import redirect_stdout
+from pathlib import Path
+
+from sphinx.application import Sphinx
+
+from py3createtorrent import parse_args
 
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
@@ -237,3 +243,30 @@ texinfo_documents = [
 
 # How to display URL addresses: 'footnote', 'no', or 'inline'.
 # texinfo_show_urls = 'footnote'
+
+
+def _generate_cli_help(app: Sphinx) -> None:
+    # Fix terminal width so argparse line-wrapping stays deterministic
+    os.environ["COLUMNS"] = "100"
+
+    # Avoid ANSI color codes in output
+    os.environ["NO_COLOR"] = "1"
+
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        try:
+            parse_args(["--help"])
+        except SystemExit:
+            pass
+
+    # Normalize program name regardless of how sphinx-build was invoked
+    help_text = buf.getvalue().replace("sphinx-build", "py3createtorrent")
+
+    out_file = Path(app.srcdir) / "_generated" / "cli_help.txt"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    if not out_file.is_file() or out_file.read_text(encoding="utf-8") != help_text:
+        out_file.write_text(help_text, encoding="utf-8")
+
+
+def setup(app: Sphinx) -> None:
+    app.connect("builder-inited", _generate_cli_help)
