@@ -26,7 +26,8 @@ Version 2.0.0
   - switched from ``pipenv`` / ``Pipfile`` to ``uv`` / ``pyproject.toml``.
   - locked dependencies are now tracked in the repo (``uv.lock``).
   - Python version is pinned to 3.13 via ``.python-version`` (respected by ``uv``).
-  - implemented completely new test suite ``tests/test_integration.py``.
+  - implemented a completely new, modular ``pytest`` test suite (unit, API, CLI, and offline ``libtorrent``
+    integration tests).
 
 Version 1.2.1
 -------------
