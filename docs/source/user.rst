@@ -81,6 +81,13 @@ overwritten (using the ``-n`` switch). (In the latter case, the name of the
 By default, py3createtorrent uses the current working directory as the output
 directory.
 
+Overwrite (``--overwrite``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+If the output .torrent file already exists, py3createtorrent will abort by default.
+You can automatically replace/overwrite existing .torrent files with the ``--overwrite``
+option.
+
 .. _best_trackers_url:
 
 Best trackers URL (``--best-trackers-url``)

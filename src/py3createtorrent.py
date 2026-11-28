@@ -92,6 +92,7 @@ class TorrentSpec:
     protocol: ProtocolVersion = ProtocolVersion.HYBRID
     threads: int | None = None
     output: Path | None = None
+    overwrite: bool = False
     name: str | None = None
     comment: str | None = None
     source: str | None = None
@@ -744,6 +745,10 @@ def create_torrent(spec: TorrentSpec) -> tuple[Path, dict[str, Any], int]:
     if spec.threads is not None and spec.threads < 1:
         raise ValueError(f"Thread count must be at least 1 (got {spec.threads}).")
 
+    output_path = resolve_output_path(spec.output, info["name"])
+    if not spec.overwrite and output_path.exists():
+        raise FileExistsError(f"Output file already exists: '{output_path}' (use --overwrite to replace it).")
+
     # 1. Hash the files for v1 and/or v2.
     v1_pieces, v1_files, piece_layers = hash_files(
         entries=entries,
@@ -797,8 +802,11 @@ def create_torrent(spec: TorrentSpec) -> tuple[Path, dict[str, Any], int]:
         metainfo["url-list"] = webseeds
 
     output_path = resolve_output_path(spec.output, info["name"])
+
     logger.debug("Writing torrent file to: %s", output_path)
-    output_path.write_bytes(bencode(metainfo))
+    mode = "wb" if spec.overwrite else "xb"
+    with output_path.open(mode) as fh:
+        fh.write(bencode(metainfo))
 
     return output_path, metainfo, total_size
 
@@ -868,6 +876,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         metavar="PATH",
         help="Set the filename and/or output directory of the created file. [default: <name>.torrent]",
+    )
+    core_group.add_argument(
+        "--overwrite",
+        action="store_true",
+        default=False,
+        help="Overwrite existing .torrent files instead of aborting.",
     )
     core_group.add_argument(
         "--protocol",
@@ -1044,6 +1058,7 @@ def main(argv: list[str] | None = None) -> None:
         protocol=args.protocol,
         threads=args.threads,
         output=args.output,
+        overwrite=args.overwrite,
         name=args.name,
         comment=args.comment,
         source=args.source,

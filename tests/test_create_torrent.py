@@ -294,6 +294,29 @@ def test_output_missing_parent_dir(sample_file: Path, tmp_path: Path) -> None:
         create_torrent(spec)
 
 
+def test_output_existing_file_raises_without_overwrite(sample_file: Path, tmp_path: Path) -> None:
+    output_path = tmp_path / "existing.torrent"
+    output_path.write_bytes(b"original content")
+
+    spec = TorrentSpec(target=sample_file, output=output_path)
+    with pytest.raises(FileExistsError, match="Output file already exists"):
+        create_torrent(spec)
+
+    # Original file must remain untouched
+    assert output_path.read_bytes() == b"original content"
+
+
+def test_output_existing_file_with_overwrite(sample_file: Path, tmp_path: Path) -> None:
+    output_path = tmp_path / "existing.torrent"
+    output_path.write_bytes(b"original content")
+
+    spec = TorrentSpec(target=sample_file, output=output_path, overwrite=True)
+    result_path, _, _ = create_torrent(spec)
+
+    assert result_path == output_path.resolve()
+    assert output_path.read_bytes() != b"original content"
+
+
 @pytest.mark.parametrize("piece_length", [15, 17, -1])
 def test_piece_length_invalid(sample_file: Path, tmp_path: Path, piece_length: int) -> None:
     spec = TorrentSpec(target=sample_file, output=tmp_path, piece_length=piece_length)
