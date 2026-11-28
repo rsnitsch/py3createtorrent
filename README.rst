@@ -16,7 +16,7 @@ py3createtorrent
    :alt: Tests
 
 .. |coverage| image:: https://codecov.io/gh/rsnitsch/py3createtorrent/branch/master/graph/badge.svg
-   :target: https://codecov.io/gh/rsnitsch/py3createtorrent
+   :target: https://codecov.io/gh/rsnitsch/py3createtorrent/branch/master
    :alt: Test Coverage
 
 .. |audit| image:: https://github.com/rsnitsch/py3createtorrent/actions/workflows/pip-audit.yml/badge.svg?branch=master
