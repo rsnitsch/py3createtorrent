@@ -1,4 +1,6 @@
-﻿User Guide
+﻿:tocdepth: 3
+
+User Guide
 ==========
 
 Basic usage
