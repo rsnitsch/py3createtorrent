@@ -1,3 +1,5 @@
+:tocdepth: 2
+
 Changelog
 =========
 
@@ -41,7 +43,7 @@ Version 1.2.1
   compatible with the console's codec. See `#33 <https://github.com/rsnitsch/py3createtorrent/issues/33>`_.
 
 Version 1.2.1b1 (beta)
-----------------------
+^^^^^^^^^^^^^^^^^^^^^^
 
 *Release date: 2024/02/13*
 

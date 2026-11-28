@@ -12,6 +12,10 @@ Contents:
    :maxdepth: 2
 
    user
+
+.. toctree::
+   :maxdepth: 1
+
    changelog
 
 Indices and tables
