@@ -28,6 +28,8 @@ Create torrents via command line — classic v1, modern v2 or hybrid (BEP 52).
 Features
 --------
 
+.. features-start
+
 - **BitTorrent v1, v2, and hybrid support:** Generate classic v1, pure v2, or BEP 52 hybrid torrents.
 - **Fast multithreaded hashing:** Utilizes multiple worker threads by default (configurable via ``--threads``)
   while reading file data in a single pass.
@@ -43,6 +45,8 @@ Features
   exact power-of-two size.
 - **Lightweight & scriptable:** Requires only Python 3.11+ and ``bencode.py``; usable both as a CLI tool and
   via a clean Python API (``TorrentSpec``, ``create_torrent``).
+
+.. features-end
 
 Basic usage
 -----------
