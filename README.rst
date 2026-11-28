@@ -7,8 +7,8 @@ py3createtorrent
    :target: https://pypi.org/project/py3createtorrent/
    :alt: PyPI
 
-.. |python| image:: https://img.shields.io/pypi/pyversions/py3createtorrent.svg
-   :target: https://pypi.org/project/py3createtorrent/
+.. |python| image:: https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14%20%7C%203.15-blue.svg
+   :target: https://pypi.org/project/py3createtorrent/#history
    :alt: Python Versions
 
 .. |tests| image:: https://github.com/rsnitsch/py3createtorrent/actions/workflows/tests.yml/badge.svg?branch=master
