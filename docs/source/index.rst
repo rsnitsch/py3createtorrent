@@ -3,14 +3,19 @@
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
 
-Welcome to py3createtorrent's documentation!
-============================================
+py3createtorrent
+================
 
-Contents:
+*Create torrents via command line — classic v1, modern v2 or hybrid (BEP 52).*
+
+Contents
+--------
 
 .. toctree::
    :maxdepth: 2
 
+   features
+   install
    user
 
 .. toctree::
