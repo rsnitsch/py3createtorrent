@@ -28,7 +28,7 @@ dependencies = [
 ]
 
 [project.scripts]
-py3createtorrent = "py3createtorrent:main"
+py3createtorrent = "py3createtorrent.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/rsnitsch/py3createtorrent"

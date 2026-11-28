@@ -12,13 +12,13 @@ import pytest
 from py3createtorrent import (
     KIB,
     MIB,
-    _get_version,
     calculate_piece_length,
     is_power_of_two,
     merkle_root,
     parse_nodes,
     resolve_trackers,
 )
+from py3createtorrent._version import _get_version  # type: ignore
 
 
 @pytest.mark.parametrize(
