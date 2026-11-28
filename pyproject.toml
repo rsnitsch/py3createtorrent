@@ -70,9 +70,5 @@ executionEnvironments = [
 target-version = "py311"
 line-length = 120
 
-[tool.ruff.format]
-indent-style = "space"
-quote-style = "preserve"
-
 [tool.ruff.lint]
 ignore = ["C408", "UP031", "SIM102"]
