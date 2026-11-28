@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Create torrents via command line!
+Create torrents via command line — classic v1, modern v2 or hybrid (BEP 52).
 
 Copyright (C) 2010-2026 Robert Nitsch
 Licensed according to LGPL v3.
@@ -848,7 +848,7 @@ def print_summary(metainfo: dict[str, Any], total_size: int, protocol: ProtocolV
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="py3createtorrent is a command line utility for creating torrents (v1, v2, hybrid).",
+        description="Create classic v1, modern v2 or hybrid torrents (BEP 52).",
         usage="%(prog)s <target> [-t tracker_url] [options ...]",
         epilog=f"You are using py3createtorrent v{__version__}",
     )
