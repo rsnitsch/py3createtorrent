@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import io
-import urllib
+import urllib.request
 
 import pytest
 
