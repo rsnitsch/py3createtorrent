@@ -146,7 +146,7 @@ Full documentation
 
 For 2.x (unstable/alpha):
 
-https://py3createtorrent.readthedocs.io/en/latest/user.html
+https://py3createtorrent.readthedocs.io/en/latest/index.html
 
 For 1.2 (stable):
 
