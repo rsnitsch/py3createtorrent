@@ -856,6 +856,7 @@ def print_summary(output_path: Path, metainfo: dict[str, Any], total_size: int, 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
+        prog="py3createtorrent",
         description="Create classic v1, modern v2 or hybrid torrents (BEP 52).",
         usage="%(prog)s <target> [-t tracker_url] [options ...]",
         epilog=f"You are using py3createtorrent v{__version__}",
