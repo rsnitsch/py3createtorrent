@@ -11,8 +11,8 @@ py3createtorrent
    :target: https://pypi.org/project/py3createtorrent/#history
    :alt: Python Versions
 
-.. |tests| image:: https://github.com/rsnitsch/py3createtorrent/actions/workflows/tests.yml/badge.svg?branch=master
-   :target: https://github.com/rsnitsch/py3createtorrent/actions/workflows/tests.yml
+.. |tests| image:: https://github.com/rsnitsch/py3createtorrent/actions/workflows/test.yml/badge.svg?branch=master
+   :target: https://github.com/rsnitsch/py3createtorrent/actions/workflows/test.yml
    :alt: Tests
 
 .. |coverage| image:: https://codecov.io/gh/rsnitsch/py3createtorrent/branch/master/graph/badge.svg
