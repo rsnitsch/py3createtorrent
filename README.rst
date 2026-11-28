@@ -80,12 +80,10 @@ Multiple trackers can also be specified manually by using ``-t`` multiple times,
 
     py3createtorrent -t udp://tracker.opentrackr.org:1337/announce -t udp://tracker.cyberia.is:6969/announce file_or_folder
 
-Install py3createtorrent 2.0 (pre-release)
-------------------------------------------
+Install py3createtorrent 2.0 (beta)
+-----------------------------------
 
-*The 2.0 release is only available as a pre-release (alpha/unstable).*
-
-py3createtorrent 2.0 requires Python 3.11 or later.
+*The 2.0 release is only available as a pre-release (beta).*
 
 **Recommended (isolated CLI installation via uv or pipx):**
 
@@ -144,7 +142,7 @@ Via ``pip``::
 Full documentation
 ------------------
 
-For 2.x (unstable/alpha):
+For 2.x (beta):
 
 https://py3createtorrent.readthedocs.io/en/latest/index.html
 
