@@ -1,7 +1,7 @@
 py3createtorrent
 ================
 
-|pypi| |python| |audit| |docs| |license|
+|pypi| |python| |tests| |coverage| |audit| |docs| |license|
 
 .. |pypi| image:: https://img.shields.io/pypi/v/py3createtorrent.svg
    :target: https://pypi.org/project/py3createtorrent/
@@ -10,6 +10,14 @@ py3createtorrent
 .. |python| image:: https://img.shields.io/pypi/pyversions/py3createtorrent.svg
    :target: https://pypi.org/project/py3createtorrent/
    :alt: Python Versions
+
+.. |tests| image:: https://github.com/rsnitsch/py3createtorrent/actions/workflows/tests.yml/badge.svg?branch=master
+   :target: https://github.com/rsnitsch/py3createtorrent/actions/workflows/tests.yml
+   :alt: Tests
+
+.. |coverage| image:: https://codecov.io/gh/rsnitsch/py3createtorrent/branch/master/graph/badge.svg
+   :target: https://codecov.io/gh/rsnitsch/py3createtorrent
+   :alt: Test Coverage
 
 .. |audit| image:: https://github.com/rsnitsch/py3createtorrent/actions/workflows/pip-audit.yml/badge.svg?branch=master
    :target: https://github.com/rsnitsch/py3createtorrent/actions/workflows/pip-audit.yml
