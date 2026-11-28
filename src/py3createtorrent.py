@@ -858,7 +858,42 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=Path,
         help="File or folder for which to create a torrent",
     )
-    parser.add_argument(
+
+    # 1. Output & Protocol
+    core_group = parser.add_argument_group("output & protocol options")
+    core_group.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="Set the filename and/or output directory of the created file. [default: <name>.torrent]",
+    )
+    core_group.add_argument(
+        "--protocol",
+        type=ProtocolVersion,
+        choices=list(ProtocolVersion),
+        default=ProtocolVersion.HYBRID,
+        help="BitTorrent protocol version to generate. [default: hybrid]",
+    )
+    core_group.add_argument(
+        "-p",
+        "--piece-length",
+        type=int,
+        default=0,
+        help="Set piece size in KiB (must be a power of two). [default: 0 = automatic]",
+    )
+    core_group.add_argument(
+        "-P",
+        "--private",
+        action="store_true",
+        default=False,
+        help="Set the private flag to disable DHT and PEX.",
+    )
+
+    # 2. Trackers, Nodes & Webseeds
+    network_group = parser.add_argument_group("tracker & peer discovery options")
+    network_group.add_argument(
         "-t",
         "--tracker",
         metavar="TRACKER_URL",
@@ -867,14 +902,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=[],
         help="Add one or multiple tracker (announce) URLs (supports 'bestN').",
     )
-    parser.add_argument(
+    network_group.add_argument(
         "--best-trackers-url",
         metavar="URL",
         type=str,
         default=DEFAULT_BEST_TRACKERS_URL,
         help=f"URL used to fetch trackers when using 'bestN'. [default: {DEFAULT_BEST_TRACKERS_URL}]",
     )
-    parser.add_argument(
+    network_group.add_argument(
         "--node",
         metavar="HOST,PORT",
         action="append",
@@ -882,7 +917,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=[],
         help="Add one or multiple DHT bootstrap nodes.",
     )
-    parser.add_argument(
+    network_group.add_argument(
         "--webseed",
         metavar="WEBSEED_URL",
         action="append",
@@ -890,36 +925,48 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=[],
         help="Add one or multiple HTTP/FTP URLs as seeds (GetRight-style).",
     )
-    parser.add_argument(
-        "-p",
-        "--piece-length",
-        type=int,
-        default=0,
-        help="Set piece size in KiB (must be a power of two). [default: 0 = automatic]",
+
+    # 3. Torrent Metainfo
+    meta_group = parser.add_argument_group("metainfo options")
+    meta_group.add_argument(
+        "-n",
+        "--name",
+        type=str,
+        default=None,
+        help="Set the name of the torrent. [default: <basename of target>]",
     )
-    parser.add_argument(
-        "-P",
-        "--private",
+    meta_group.add_argument(
+        "-c",
+        "--comment",
+        type=str,
+        default=None,
+        help="Add a comment.",
+    )
+    meta_group.add_argument(
+        "-s",
+        "--source",
+        type=str,
+        default=None,
+        help="Add a source tag.",
+    )
+    meta_group.add_argument(
+        "-d",
+        "--date",
+        type=str,
+        default="now",
+        metavar="DATE",
+        help="'now', 'disabled', a date like '2026-11-28 14:30' or a UNIX timestamp. [default: now]",
+    )
+    meta_group.add_argument(
+        "--no-created-by",
         action="store_true",
         default=False,
-        help="Set the private flag to disable DHT and PEX.",
+        help="Omit the 'created by' field from the torrent metainfo.",
     )
-    parser.add_argument(
-        "--protocol",
-        type=ProtocolVersion,
-        choices=list(ProtocolVersion),
-        default=ProtocolVersion.HYBRID,
-        help="BitTorrent protocol version to generate. [default: hybrid]",
-    )
-    parser.add_argument(
-        "-o",
-        "--output",
-        type=Path,
-        default=None,
-        metavar="PATH",
-        help="Set the filename and/or output directory of the created file. [default: <name>.torrent]",
-    )
-    parser.add_argument(
+
+    # 4. File Filtering
+    filter_group = parser.add_argument_group("file exclusion options")
+    filter_group.add_argument(
         "-e",
         "--exclude",
         type=Path,
@@ -929,7 +976,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         metavar="PATH",
         help="Exclude a specific path (can be repeated to exclude multiple paths).",
     )
-    parser.add_argument(
+    filter_group.add_argument(
         "--exclude-pattern",
         type=str,
         action="append",
@@ -938,7 +985,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         metavar="REGEXP",
         help="Exclude paths matching a regular expression (can be repeated to use multiple patterns).",
     )
-    parser.add_argument(
+    filter_group.add_argument(
         "--exclude-pattern-ci",
         type=str,
         action="append",
@@ -947,56 +994,24 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         metavar="REGEXP",
         help="Same as --exclude-pattern but case-insensitive.",
     )
-    parser.add_argument(
-        "-n",
-        "--name",
-        type=str,
-        default=None,
-        help="Set the name of the torrent. [default: <basename of target>]",
-    )
-    parser.add_argument(
-        "-c",
-        "--comment",
-        type=str,
-        default=None,
-        help="Add a comment.",
-    )
-    parser.add_argument(
-        "-s",
-        "--source",
-        type=str,
-        default=None,
-        help="Add a source tag.",
-    )
-    parser.add_argument(
-        "-d",
-        "--date",
-        type=str,
-        default="now",
-        metavar="DATE",
-        help="'now', 'disabled', a date like '2026-11-28 14:30' or a UNIX timestamp. [default: now]",
-    )
-    parser.add_argument(
-        "--no-created-by",
-        action="store_true",
-        default=False,
-        help="Omit the 'created by' field from the torrent metainfo.",
-    )
-    parser.add_argument(
+
+    # 5. Execution & Info
+    misc_group = parser.add_argument_group("execution & general options")
+    misc_group.add_argument(
         "--threads",
         type=int,
         default=None,
         metavar="N",
         help="Number of worker threads used for hashing. [default: automatic]",
     )
-    parser.add_argument(
+    misc_group.add_argument(
         "-v",
         "--verbose",
         action="store_true",
         default=False,
         help="Enable debug logging output.",
     )
-    parser.add_argument(
+    misc_group.add_argument(
         "--version",
         action="version",
         version=f"py3createtorrent v{__version__}",
