@@ -228,7 +228,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         metavar="N",
         help="Number of worker threads used for hashing. [default: automatic]",
     )
-    misc_group.add_argument(
+    verbosity_group = misc_group.add_mutually_exclusive_group()
+    verbosity_group.add_argument(
+        "-q",
+        "--quiet",
+        action="store_true",
+        default=False,
+        help="Only print errors.",
+    )
+    verbosity_group.add_argument(
         "-v",
         "--verbose",
         action="store_true",
@@ -247,8 +255,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
 
+    if args.verbose:
+        log_level = logging.DEBUG
+    elif args.quiet:
+        log_level = logging.ERROR
+    else:
+        log_level = logging.INFO
+
     logging.basicConfig(
-        level=logging.DEBUG if args.verbose else logging.WARNING,
+        level=log_level,
         format="%(levelname)s: %(message)s",
     )
 
@@ -282,4 +297,5 @@ def main(argv: list[str] | None = None) -> None:
         logger.error("%s", exc)
         sys.exit(1)
 
-    print_summary(output_path, metainfo, total_size, spec.protocol)
+    if not args.quiet:
+        print_summary(output_path, metainfo, total_size, spec.protocol)

@@ -20,7 +20,7 @@ Version 2.0.0
 - changed: reorganized ``--help`` CLI options into logical sections for improved readability (all existing flags remain
   compatible).
 - changed: summary prints output path of the created ``.torrent`` file instead of the `name` field stored in the torrent
-- removed: options ``--md5``, ``-f`` / ``--force``, and ``-q`` / ``--quiet``.
+- removed: options ``--md5``, ``-f`` / ``--force``.
 - removed: configuration file support (``.py3createtorrent.cfg`` / ``--config``) and tracker abbreviations in favor
   of explicit CLI options.
 - removed: support for Python versions older than 3.11.
