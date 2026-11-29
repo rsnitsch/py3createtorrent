@@ -29,15 +29,24 @@ def print_summary(
     magnet_uri: str | None = None,
 ) -> None:
     """
-    Print the classic py3createtorrent summary to stdout.
+    Print the py3createtorrent summary to stdout.
     """
     print("Successfully created torrent:")
 
     if "announce-list" in metainfo:
-        backup_list = sorted(metainfo["announce-list"][1:], key=lambda x: x[0].lower())
-        backup_trackers = "\n".join(f"    {t[0]}" for t in backup_list)
+        trackers = [t for tier in metainfo["announce-list"] for t in tier]
+    elif "announce" in metainfo:
+        trackers = [metainfo["announce"]]
     else:
-        backup_trackers = "    (none)"
+        trackers = None
+
+    if not trackers:
+        trackers_section = "  Trackers:            (none)"
+    elif len(trackers) == 1:
+        trackers_section = f"  Trackers:            {trackers[0]}"
+    else:
+        trackers_block = "\n".join(f"    {t}" for t in trackers)
+        trackers_section = f"  Trackers:\n{trackers_block}"
 
     piece_length = metainfo["info"]["piece length"]
     piece_count = math.ceil(total_size / piece_length)
@@ -64,9 +73,7 @@ def print_summary(
         f"  Creation date:       {creation_date}\n"
         f"  DHT bootstrap nodes: {metainfo.get('nodes', '(none)')}\n"
         f"  Webseeds:            {metainfo.get('url-list', '(none)')}\n"
-        f"  Primary tracker:     {metainfo.get('announce', '(none)')}\n"
-        f"  Backup trackers:\n"
-        f"{backup_trackers}"
+        f"{trackers_section}"
     )
     if magnet_uri is not None:
         summary += f"\n  Magnet URI:          {magnet_uri}"

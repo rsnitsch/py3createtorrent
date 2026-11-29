@@ -41,8 +41,7 @@ def test_main_summary_output(sample_file: Path, tmp_path: Path, capsys: pytest.C
         "Creation date:",
         "DHT bootstrap nodes:",
         "Webseeds:",
-        "Primary tracker:",
-        "Backup trackers:",
+        "Trackers:",
         "Magnet URI:",
     ]
     for expected in expected_outputs:
