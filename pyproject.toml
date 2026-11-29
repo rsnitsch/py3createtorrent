@@ -71,8 +71,5 @@ line-length = 120
 [tool.ruff.lint]
 ignore = ["C408", "UP031", "SIM102"]
 
-[tool.poe.tasks]
-changelog = { cmd = "uvx --from=pypandoc_binary pypandoc pandoc -f rst -t gfm --wrap=none docs/source/changelog.rst", help = "Convert changelog.rst to GitHub-flavored Markdown" }
-docs = { cmd = "sphinx-build --builder html docs/source docs/build/html", help = "Build Sphinx HTML documentation" }
-publish = { cmd = "uv publish --username __token__ --keyring-provider subprocess", help = "Publish to PyPI" }
-test = { cmd = "pytest -v", help = "Run test suite" }
+[tool.poe]
+include = "poe_tasks.toml"

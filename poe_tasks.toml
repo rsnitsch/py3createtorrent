@@ -1,0 +1,91 @@
+[tool.poe.tasks.build]
+cmd = "uv build"
+help = "Run uv build"
+
+[tool.poe.tasks.changelog]
+cmd = "uvx --from=pypandoc_binary pypandoc pandoc -f rst -t gfm --wrap=none docs/source/changelog.rst"
+help = "Convert changelog.rst to GitHub-flavored Markdown"
+
+[tool.poe.tasks.docs]
+cmd = "sphinx-build --builder html docs/source docs/build/html"
+help = "Build Sphinx HTML documentation"
+
+[tool.poe.tasks.docs-open]
+expr = "webbrowser.open(pathlib.Path('docs/build/html/index.html').resolve().as_uri())"
+imports = ["pathlib", "webbrowser"]
+help = "Open Sphinx HTML documentation"
+
+[tool.poe.tasks.publish]
+cmd = "uv publish --username __token__ --keyring-provider subprocess"
+help = "Publish to PyPI"
+
+[tool.poe.tasks.release-start]
+sequence = [
+    {ref = "test-all"},
+    {cmd = "git flow release start $version"},
+    {cmd = "uv version $version"},
+]
+help = "Start a git flow release"
+args = [
+    { name = "version", positional = true, required = true }
+]
+
+[tool.poe.tasks.release-finish]
+sequence = [
+    {cmd = "git flow release finish --no-ff $version"}
+]
+help = "Finish a git flow release"
+args = [
+    { name = "version", positional = true, required = true }
+]
+
+[tool.poe.tasks.test]
+cmd = "pytest -v"
+help = "Run test suite"
+
+[tool.poe.tasks.test-311]
+cmd = "uv run --python 3.11 pytest -v"
+help = "Run test suite using Python 3.11"
+executor = "simple"
+env = { UV_PROJECT_ENVIRONMENT = ".venvs/3.11" }
+
+[tool.poe.tasks.test-312]
+cmd = "uv run --python 3.12 pytest -v"
+help = "Run test suite using Python 3.12"
+executor = "simple"
+env = { UV_PROJECT_ENVIRONMENT = ".venvs/3.12" }
+
+[tool.poe.tasks.test-313]
+cmd = "uv run --python 3.13 pytest -v"
+help = "Run test suite using Python 3.13"
+executor = "simple"
+env = { UV_PROJECT_ENVIRONMENT = ".venvs/3.13" }
+
+[tool.poe.tasks.test-314]
+cmd = "uv run --python 3.14 pytest -v"
+help = "Run test suite using Python 3.14"
+executor = "simple"
+env = { UV_PROJECT_ENVIRONMENT = ".venvs/3.14" }
+
+[tool.poe.tasks.test-315]
+cmd = "uv run --python 3.15 pytest -v"
+help = "Run test suite using Python 3.15"
+executor = "simple"
+env = { UV_PROJECT_ENVIRONMENT = ".venvs/3.15" }
+
+[tool.poe.tasks.test-all]
+sequence = [
+    "test-311 $POE_EXTRA_ARGS",
+    "test-312 $POE_EXTRA_ARGS",
+    "test-313 $POE_EXTRA_ARGS",
+    "test-314 $POE_EXTRA_ARGS",
+    "test-315 $POE_EXTRA_ARGS",
+]
+help = "Run test suite across Python 3.11-3.15"
+
+[tool.poe.tasks.upgrade]
+sequence = [
+    { cmd = "uv lock --upgrade" },
+    { ref = "test-all" },
+]
+help = "Run uv lock --upgrade followed by tests on all Python versions"
