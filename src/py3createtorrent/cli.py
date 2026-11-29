@@ -253,6 +253,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> None:
+    try:
+        _run(argv)
+    except KeyboardInterrupt:
+        print("\nInterrupted by user.", file=sys.stderr)
+        sys.exit(130)
+
+
+def _run(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
 
     if args.verbose:
