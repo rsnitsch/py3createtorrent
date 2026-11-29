@@ -10,6 +10,8 @@ Version 2.0.0
 
 - added: full support for **BitTorrent v2** and **hybrid (v1 + v2)** torrents (BEP 52) via the new
   ``--protocol {v1,v2,hybrid}`` option (default: ``hybrid``).
+- added: ``--magnet`` CLI option to configure the magnet URI printed in the summary (supports ``dn``, ``xl``,
+  ``tN``, ``wsN``, or ``""`` for ``xt`` only; default: ``t1,dn,xl``).
 - added: ``--best-trackers-url`` CLI option to override the source URL used when resolving ``bestN`` tracker shortcuts.
 - added: ``--no-created-by`` CLI option to omit the ``created by`` metainfo field.
 - added: ``--overwrite`` CLI option to allow replacing existing ``.torrent`` files (replaces the old ``--force`` option).

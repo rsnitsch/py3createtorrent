@@ -14,6 +14,7 @@ MIB = KIB * KIB
 BLOCK_SIZE = 16 * KIB  # BEP 52 fixed leaf block size (16 KiB)
 READ_CHUNK_SIZE = 4 * MIB  # Cap single read buffer to 4 MiB (always a multiple of BLOCK_SIZE)
 DEFAULT_BEST_TRACKERS_URL = "https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_best.txt"
+DEFAULT_MAGNET_SPEC = "t1,dn,xl"
 NAME_PATTERN = re.compile(r"^[A-Z0-9_\-., ()]+$", re.IGNORECASE)
 SOURCE_PATTERN = re.compile(r"^[A-Z0-9_\-., ]+$", re.IGNORECASE)
 
@@ -31,6 +32,24 @@ class FileEntry:
     size: int
     v2_pieces_root: bytes | None = None
     v2_piece_layers: bytes | None = None
+
+
+class MagnetField(StrEnum):
+    NAME = "dn"
+    SIZE = "xl"
+    TRACKERS = "t"
+    WEBSEEDS = "ws"
+
+
+@dataclass(frozen=True, slots=True)
+class MagnetSpecItem:
+    field: MagnetField
+    limit: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class MagnetUriSpec:
+    items: tuple[MagnetSpecItem, ...] = ()
 
 
 @dataclass(slots=True)

@@ -14,13 +14,20 @@ from pathlib import Path
 from typing import Any
 
 from ._version import __version__
-from .models import DEFAULT_BEST_TRACKERS_URL, KIB, MIB, ProtocolVersion, TorrentSpec
+from .magnet import build_magnet_uri, parse_magnet_uri_spec
+from .models import DEFAULT_BEST_TRACKERS_URL, DEFAULT_MAGNET_SPEC, KIB, MIB, ProtocolVersion, TorrentSpec
 from .torrent import create_torrent
 
 logger = logging.getLogger(__name__)
 
 
-def print_summary(output_path: Path, metainfo: dict[str, Any], total_size: int, protocol: ProtocolVersion) -> None:
+def print_summary(
+    output_path: Path,
+    metainfo: dict[str, Any],
+    total_size: int,
+    protocol: ProtocolVersion,
+    magnet_uri: str | None = None,
+) -> None:
     """
     Print the classic py3createtorrent summary to stdout.
     """
@@ -47,7 +54,7 @@ def print_summary(output_path: Path, metainfo: dict[str, Any], total_size: int, 
 
     is_private = "yes" if metainfo["info"].get("private") == 1 else "no"
 
-    print(
+    summary = (
         f"  Output:              {output_path}\n"
         f"  Protocol:            {protocol.value}\n"
         f"  Size:                {size_str}\n"
@@ -61,6 +68,9 @@ def print_summary(output_path: Path, metainfo: dict[str, Any], total_size: int, 
         f"  Backup trackers:\n"
         f"{backup_trackers}"
     )
+    if magnet_uri is not None:
+        summary += f"\n  Magnet URI:          {magnet_uri}"
+    print(summary)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -113,6 +123,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         default=False,
         help="Set the private flag to disable DHT and PEX.",
+    )
+    core_group.add_argument(
+        "--magnet",
+        type=str,
+        default=DEFAULT_MAGNET_SPEC,
+        metavar="SPEC",
+        help=(
+            "Configure the magnet URI printed in the summary using a comma-separated list of "
+            f"'dn', 'xl', 'tN', 'wsN' (or '' for xt only). [default: {DEFAULT_MAGNET_SPEC}]"
+        ),
     )
 
     # 2. Trackers, Nodes & Webseeds
@@ -300,10 +320,12 @@ def _run(argv: list[str] | None = None) -> None:
     )
 
     try:
+        magnet_spec = parse_magnet_uri_spec(args.magnet)
         output_path, metainfo, total_size = create_torrent(spec)
     except (OSError, ValueError, urllib.error.URLError) as exc:
         logger.error("%s", exc)
         sys.exit(1)
 
     if not args.quiet:
-        print_summary(output_path, metainfo, total_size, spec.protocol)
+        magnet_uri = build_magnet_uri(metainfo, magnet_spec)
+        print_summary(output_path, metainfo, total_size, spec.protocol, magnet_uri=magnet_uri)
