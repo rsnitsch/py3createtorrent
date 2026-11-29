@@ -1,12 +1,8 @@
-[build-system]
-requires = ["setuptools>=77.0"]  # required for PEP 639 license-String
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "py3createtorrent"
-version = "2.0.0b1"
+version = "2.0.0b2"
 description = "Create torrents via command line!"
-readme = "README.md"
+readme = "README.rst"
 license = "LGPL-3.0-or-later"
 requires-python = ">=3.11"
 authors = [
@@ -26,13 +22,14 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: 3 :: Only",
+    "Typing :: Typed",
 ]
 dependencies = [
     "bencode.py~=4.1",
 ]
 
 [project.scripts]
-py3createtorrent = "py3createtorrent:main"
+py3createtorrent = "py3createtorrent.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/rsnitsch/py3createtorrent"
@@ -40,9 +37,9 @@ Documentation = "https://py3createtorrent.readthedocs.io/en/latest/user.html"
 "Bug Reports" = "https://github.com/rsnitsch/py3createtorrent/issues"
 Source = "https://github.com/rsnitsch/py3createtorrent"
 
-[tool.setuptools]
-package-dir = {"" = "src"}
-py-modules = ["py3createtorrent"]
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
@@ -53,6 +50,7 @@ dev = [
     "pytest>=8.0",
     "pytest-cov>=7.1.0",
     "sphinx~=9.2; python_version >= '3.13'",
+    "typing-extensions>=4.16.0",
 ]
 
 [tool.coverage.run]
@@ -63,20 +61,12 @@ source = ["src"]
 show_missing = true
 #fail_under = 80
 
-[tool.pyright]
-pythonVersion = "3.11"
-typeCheckingMode = "strict"
-executionEnvironments = [
-    { root = "tests", pythonVersion = "3.13" },
-]
+[tool.pyrefly]
+preset = "strict"
+python-version = "3.11"
 
 [tool.ruff]
-target-version = "py311"
 line-length = 120
-
-[tool.ruff.format]
-indent-style = "space"
-quote-style = "preserve"
 
 [tool.ruff.lint]
 ignore = ["C408", "UP031", "SIM102"]

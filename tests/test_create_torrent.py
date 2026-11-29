@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from typing_extensions import TypedDict
 
 from py3createtorrent import ProtocolVersion, TorrentSpec, create_torrent
 
@@ -194,8 +195,13 @@ def test_exclude_pattern_case_insensitive(exclude_test_folder: Path, tmp_path: P
     assert _included_rel_paths(metainfo) == {"keep.txt", "ignore_me.tmp", "sub/data.bin"}
 
 
+class _ExcludeKwargs(TypedDict, total=False, closed=True):
+    exclude_pattern: list[str]
+    exclude_pattern_ci: list[str]
+
+
 @pytest.mark.parametrize(
-    ("kwargs", "error_match"),
+    ("exclude_kwargs", "error_match"),
     [
         ({"exclude_pattern": ["[invalid"]}, "Invalid regular expression"),
         ({"exclude_pattern_ci": ["[invalid"]}, "Invalid case-insensitive regular expression"),
@@ -204,10 +210,10 @@ def test_exclude_pattern_case_insensitive(exclude_test_folder: Path, tmp_path: P
 def test_exclude_pattern_invalid_regex(
     exclude_test_folder: Path,
     tmp_path: Path,
-    kwargs: dict[str, list[str]],
+    exclude_kwargs: _ExcludeKwargs,
     error_match: str,
 ) -> None:
-    spec = TorrentSpec(target=exclude_test_folder, output=tmp_path, **kwargs)
+    spec = TorrentSpec(target=exclude_test_folder, output=tmp_path, **exclude_kwargs)
     with pytest.raises(ValueError, match=error_match):
         create_torrent(spec)
 

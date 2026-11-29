@@ -1,4 +1,6 @@
-﻿User Guide
+﻿:tocdepth: 3
+
+User Guide
 ==========
 
 Basic usage
@@ -37,6 +39,32 @@ Selects which BitTorrent protocol metadata is written to the ``.torrent`` file:
 Example::
 
     py3createtorrent --protocol v2 my_data_folder/
+
+Magnet URI (``--magnet``)
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+By default, py3createtorrent prints a magnet URI at the end of the summary.
+The ``--magnet`` option controls which parameters are included using a comma-separated list of tokens:
+
+- ``xt`` *(always included implicitly at the start)*: Exact topic infohash (``urn:btih:...`` for v1,
+  ``urn:btmh:1220...`` for v2, and both for hybrid torrents).
+- ``dn``: Display name (the torrent's ``name`` field).
+- ``xl``: Exact length (total payload size in bytes).
+- ``tN``: Include up to ``N`` tracker URLs (``tr``).
+- ``wsN``: Include up to ``N`` webseed URLs (``ws``).
+
+The order of tokens in ``--magnet`` also defines the exact order of parameters in the generated URI
+(after the implicit ``xt`` parameter(s)).
+
+Pass an empty string (``--magnet ""``) to output only the ``xt`` parameter(s).
+
+Examples::
+
+    # Include name, up to 3 trackers, up to 2 webseeds, and size:
+    py3createtorrent -t best5 --webseed https://example.com/files/ --magnet "dn,t3,ws2,xl" my_data_folder/
+
+    # Minimal magnet URI with infohash(es) only:
+    py3createtorrent --magnet "" my_data_folder/
 
 Specifying trackers (``-t``, ``--tracker``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

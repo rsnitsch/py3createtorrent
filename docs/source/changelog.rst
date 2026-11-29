@@ -10,6 +10,8 @@ Version 2.0.0
 
 - added: full support for **BitTorrent v2** and **hybrid (v1 + v2)** torrents (BEP 52) via the new
   ``--protocol {v1,v2,hybrid}`` option (default: ``hybrid``).
+- added: ``--magnet`` CLI option to configure the magnet URI printed in the summary (supports ``dn``, ``xl``,
+  ``tN``, ``wsN``, or ``""`` for ``xt`` only; default: ``t1,dn,xl``).
 - added: ``--best-trackers-url`` CLI option to override the source URL used when resolving ``bestN`` tracker shortcuts.
 - added: ``--no-created-by`` CLI option to omit the ``created by`` metainfo field.
 - added: ``--overwrite`` CLI option to allow replacing existing ``.torrent`` files (replaces the old ``--force`` option).
@@ -19,7 +21,10 @@ Version 2.0.0
   the target root instead of absolute system paths.
 - changed: reorganized ``--help`` CLI options into logical sections for improved readability (all existing flags remain
   compatible).
-- removed: options ``--md5``, ``-f`` / ``--force``, and ``-q`` / ``--quiet``.
+- changed: summary prints output path of the created ``.torrent`` file instead of the `name` field stored in the torrent
+- changed: summary now lists all trackers in a unified ``Trackers`` field in their actual order instead of splitting
+  them into ``Primary tracker`` and alphabetically sorted ``Backup trackers``.
+- removed: options ``--md5``, ``-f`` / ``--force``.
 - removed: configuration file support (``.py3createtorrent.cfg`` / ``--config``) and tracker abbreviations in favor
   of explicit CLI options.
 - removed: support for Python versions older than 3.11.

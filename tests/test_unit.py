@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import io
-import urllib
+import urllib.request
 
 import pytest
 
@@ -18,6 +18,7 @@ from py3createtorrent import (
     parse_nodes,
     resolve_trackers,
 )
+from py3createtorrent._version import _get_version  # type: ignore
 
 
 @pytest.mark.parametrize(
@@ -39,6 +40,12 @@ def test_is_power_of_two(value: int, expected: bool) -> None:
 def test_calculate_piece_length_invalid() -> None:
     with pytest.raises(ValueError, match="Size must be"):
         calculate_piece_length(0)
+
+
+def test_get_version() -> None:
+    version = _get_version()
+    assert version != "unknown"
+    assert version.startswith("2.")
 
 
 @pytest.mark.parametrize(
