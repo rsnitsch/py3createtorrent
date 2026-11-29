@@ -27,6 +27,10 @@ def compile_exclude_rules(
     """
     Validate and compile explicit path exclusions and regular expression exclusions.
     """
+    if target.is_file() and (exclude or exclude_pattern or exclude_pattern_ci):
+        logger.warning("Excluding paths is not possible when creating a torrent for a single file.")
+        return set(), []
+
     excluded_paths: set[str] = set()
     for path in exclude:
         if not path.exists():
@@ -45,9 +49,6 @@ def compile_exclude_rules(
             compiled_patterns.append(re.compile(raw_pattern, re.IGNORECASE))
         except re.error as exc:
             raise ValueError(f"Invalid case-insensitive regular expression '{raw_pattern}': {exc}") from exc
-
-    if target.is_file() and (excluded_paths or compiled_patterns):
-        logger.warning("Excluding paths is not possible when creating a torrent for a single file.")
 
     return excluded_paths, compiled_patterns
 
