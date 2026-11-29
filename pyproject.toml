@@ -65,13 +65,6 @@ show_missing = true
 preset = "strict"
 python-version = "3.11"
 
-[tool.pyright]
-pythonVersion = "3.11"
-typeCheckingMode = "strict"
-executionEnvironments = [
-    { root = "tests", pythonVersion = "3.13" },
-]
-
 [tool.ruff]
 line-length = 120
 
