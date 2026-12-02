@@ -46,13 +46,15 @@ dev = [
     "cachedir-tag>=0.0.5",
     "faker>=40.63",
     "libtorrent>=2.0.10; python_version < '3.14'",
-    "pip-audit>=2.10.1",
-    "pyrefly>=1.5.1",
+    "pyrefly>=1.5.0",
     "pytest>=8.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
     "sphinx~=9.2; python_version >= '3.13'",
     "typing-extensions>=4.16.0",
+]
+audit = [
+    "pip-audit>=2.10.1",
 ]
 
 [tool.coverage.run]
@@ -76,3 +78,8 @@ ignore = ["C408", "UP031", "SIM102"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["S101"]
+
+[tool.uv]
+exclude-newer = "3d"
+no-build = true
+prerelease = "disallow"

@@ -1,5 +1,8 @@
 name: Dependency Security Audit
 
+env:
+  UV_LOCKED: 1
+
 on:
   push:
     branches:
@@ -29,10 +32,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up uv and Python
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
 
@@ -42,6 +47,6 @@ jobs:
       - name: Run pip-audit
         run: |
           echo "## pip-audit result ($(uv run python --version))" >> "$GITHUB_STEP_SUMMARY"
-          uvx pip-audit -r requirements.txt --strict --desc --format markdown >> "$GITHUB_STEP_SUMMARY" \
+          uv run --only-group audit --isolated pip-audit -r requirements.txt --strict --desc --format markdown >> "$GITHUB_STEP_SUMMARY" \
             || (echo "❌ Vulnerabilities found – details in the table above." >> "$GITHUB_STEP_SUMMARY" && exit 1)
           echo "✅ No vulnerabilities found." >> "$GITHUB_STEP_SUMMARY"
