@@ -52,7 +52,7 @@ def _zero_subtree_hash(depth: int) -> bytes:
     """
     h = b"\x00" * 32
     for _ in range(depth):
-        h = hashlib.sha256(h + h).digest()
+        h = hashlib.sha256(h + h, usedforsecurity=False).digest()
     return h
 
 
@@ -75,7 +75,7 @@ def merkle_root(hashes: list[bytes], pad_to: int | None = None, leaf_depth: int 
     while len(layer) > 1:
         next_layer: list[bytes] = []
         for i in range(0, len(layer), 2):
-            next_layer.append(hashlib.sha256(layer[i] + layer[i + 1]).digest())
+            next_layer.append(hashlib.sha256(layer[i] + layer[i + 1], usedforsecurity=False).digest())
         layer = next_layer
 
     return layer[0]
@@ -111,12 +111,12 @@ def _hash_file_slice(
     blocks_per_piece = piece_length // BLOCK_SIZE
 
     v1_pieces = bytearray()
-    v1_hasher = hashlib.sha1() if include_v1 else None
+    v1_hasher = hashlib.sha1(usedforsecurity=False) if include_v1 else None
     v1_bytes_in_piece = 0
 
     v2_piece_hashes: list[bytes] = []
     v2_current_piece_blocks: list[bytes] = []
-    v2_block_hasher = hashlib.sha256() if include_v2 else None
+    v2_block_hasher = hashlib.sha256(usedforsecurity=False) if include_v2 else None
     v2_bytes_in_block = 0
 
     remaining = length
@@ -143,7 +143,7 @@ def _hash_file_slice(
 
                     if v1_bytes_in_piece == piece_length:
                         v1_pieces.extend(v1_hasher.digest())
-                        v1_hasher = hashlib.sha1()
+                        v1_hasher = hashlib.sha1(usedforsecurity=False)
                         v1_bytes_in_piece = 0
 
             # 2. v2 SHA-256 16 KiB Merkle leaf hashing
@@ -151,7 +151,9 @@ def _hash_file_slice(
                 offset = 0
                 while offset < len(mv):
                     if v2_bytes_in_block == 0 and (len(mv) - offset) >= BLOCK_SIZE:
-                        v2_current_piece_blocks.append(hashlib.sha256(mv[offset : offset + BLOCK_SIZE]).digest())
+                        v2_current_piece_blocks.append(
+                            hashlib.sha256(mv[offset : offset + BLOCK_SIZE], usedforsecurity=False).digest()
+                        )
                         offset += BLOCK_SIZE
                     else:
                         needed = BLOCK_SIZE - v2_bytes_in_block
@@ -164,7 +166,7 @@ def _hash_file_slice(
                         # does not return the requested number of bytes.
                         if v2_bytes_in_block == BLOCK_SIZE:  # pragma: no cover
                             v2_current_piece_blocks.append(v2_block_hasher.digest())
-                            v2_block_hasher = hashlib.sha256()
+                            v2_block_hasher = hashlib.sha256(usedforsecurity=False)
                             v2_bytes_in_block = 0
 
                     if len(v2_current_piece_blocks) == blocks_per_piece:
@@ -204,7 +206,7 @@ def _hash_v1_stream_slice(segments: list[_FileSegment], piece_length: int) -> by
     Hash a contiguous range of pieces spanning one or more files without padding.
     """
     v1_pieces = bytearray()
-    hasher = hashlib.sha1()
+    hasher = hashlib.sha1(usedforsecurity=False)
     bytes_in_piece = 0
     read_size = min(piece_length, READ_CHUNK_SIZE)
 
@@ -229,7 +231,7 @@ def _hash_v1_stream_slice(segments: list[_FileSegment], piece_length: int) -> by
 
                     if bytes_in_piece == piece_length:
                         v1_pieces.extend(hasher.digest())
-                        hasher = hashlib.sha1()
+                        hasher = hashlib.sha1(usedforsecurity=False)
                         bytes_in_piece = 0
 
     if bytes_in_piece > 0:
