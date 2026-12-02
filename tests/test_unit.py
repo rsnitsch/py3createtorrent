@@ -19,6 +19,7 @@ from py3createtorrent import (
     resolve_trackers,
 )
 from py3createtorrent._version import _get_version  # type: ignore
+from py3createtorrent.torrent import MAX_TRACKERS_RESPONSE_BYTES
 
 
 @pytest.mark.parametrize(
@@ -103,3 +104,31 @@ def test_resolve_trackers_best_and_dedup(monkeypatch: pytest.MonkeyPatch) -> Non
 def test_resolve_trackers_empty_url_raises() -> None:
     with pytest.raises(ValueError, match="Best trackers URL must not be empty"):
         resolve_trackers(["best3"], best_trackers_url="   ")
+
+
+@pytest.mark.parametrize(
+    "bad_url",
+    [
+        "http://example.com/trackers.txt",
+        "file:///etc/passwd",
+        "ftp://example.com/trackers.txt",
+        "https://",
+        "example.com/trackers.txt",
+    ],
+)
+def test_resolve_trackers_rejects_non_https_url(bad_url: str) -> None:
+    with pytest.raises(ValueError, match="Best trackers URL must use HTTPS"):
+        resolve_trackers(["best2"], best_trackers_url=bad_url)
+
+
+def test_resolve_trackers_response_too_large_raises(monkeypatch: pytest.MonkeyPatch) -> None:
+    oversized_body = b"a" * (MAX_TRACKERS_RESPONSE_BYTES + 1)
+
+    def fake_urlopen(url: str, timeout: int = 15) -> io.BytesIO:
+        assert url == "https://example.com/trackers.txt"
+        return io.BytesIO(oversized_body)
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+
+    with pytest.raises(ValueError, match="exceeds maximum allowed size"):
+        resolve_trackers(["best1"], best_trackers_url="https://example.com/trackers.txt")

@@ -8,6 +8,7 @@ import datetime
 import logging
 import re
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,22 @@ from .hashing import calculate_piece_length, hash_files, is_power_of_two
 from .models import KIB, NAME_PATTERN, SOURCE_PATTERN, FileEntry, ProtocolVersion, TorrentSpec
 
 logger = logging.getLogger(__name__)
+
+
+MAX_TRACKERS_RESPONSE_BYTES = 1 * 1024 * 1024  # 1 MiB
+
+
+def _fetch_best_trackers(url: str, timeout: int = 15) -> list[str]:
+    clean_url = url.strip()
+    parsed = urllib.parse.urlparse(clean_url)
+    if parsed.scheme.lower() != "https" or not parsed.netloc:
+        raise ValueError(f"Best trackers URL must use HTTPS: '{clean_url}'")
+
+    with urllib.request.urlopen(clean_url, timeout=timeout) as resp:
+        raw = resp.read(MAX_TRACKERS_RESPONSE_BYTES + 1)
+        if len(raw) > MAX_TRACKERS_RESPONSE_BYTES:
+            raise ValueError("Best trackers response exceeds maximum allowed size.")
+        return [line.strip() for line in raw.decode("utf-8").splitlines() if line.strip()]
 
 
 def resolve_trackers(raw_trackers: list[str], best_trackers_url: str) -> list[str]:
@@ -37,8 +54,7 @@ def resolve_trackers(raw_trackers: list[str], best_trackers_url: str) -> list[st
                 if not best_trackers_url.strip():
                     raise ValueError("Best trackers URL must not be empty.")
                 logger.debug("Fetching top %d trackers from %s", count, best_trackers_url)
-                with urllib.request.urlopen(best_trackers_url.strip(), timeout=15) as resp:
-                    lines = [line.strip() for line in resp.read().decode("utf-8").splitlines() if line.strip()]
+                lines = _fetch_best_trackers(best_trackers_url)
                 resolved.extend(lines[:count])
         else:
             resolved.append(tracker.strip())
