@@ -14,8 +14,7 @@ from pathlib import Path
 from typing import TypeAlias, cast
 
 import pytest
-from bencodepy import decode as bdecode
-from bencodepy import encode as bencode
+from bencodepy import bdecode, bencode
 
 try:
     import libtorrent as lt

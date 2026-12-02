@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from bencodepy import encode as bencode
+from bencodepy import bencode
 
 from py3createtorrent import (
     DEFAULT_MAGNET_SPEC,

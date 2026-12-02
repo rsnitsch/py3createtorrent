@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from bencodepy import encode as bencode
+from bencodepy import bencode
 
 from ._version import __version__
 from .filesystem import compile_exclude_rules, resolve_output_path, scan_target

@@ -9,7 +9,7 @@ import re
 import urllib.parse
 from typing import Any
 
-from bencodepy import encode as bencode
+from bencodepy import bencode
 
 from .models import MagnetField, MagnetSpecItem, MagnetUriSpec
 
