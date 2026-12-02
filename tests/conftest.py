@@ -34,7 +34,7 @@ def ensure_file_with_random_content_exists(path: Path, size_in_bytes: int, seed:
     logger.info("Generating test file %s (%d bytes)", path, size_in_bytes)
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311
     chunk_size = 64 * KIB
     remaining = size_in_bytes
 

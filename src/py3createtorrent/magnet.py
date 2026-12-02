@@ -112,7 +112,7 @@ def build_magnet_uri(metainfo: dict[str, Any], spec: MagnetUriSpec) -> str:
     """
     info = metainfo.get("info")
     if not isinstance(info, dict):
-        raise ValueError("Metainfo dictionary is missing a valid 'info' dictionary.")
+        raise ValueError("Metainfo dictionary is missing a valid 'info' dictionary.")  # noqa: TRY004
 
     info_bencoded: bytes = bencode(info)  # type: ignore[no-untyped-call]
     has_v1 = "pieces" in info

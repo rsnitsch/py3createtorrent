@@ -32,7 +32,7 @@ def _fetch_best_trackers(url: str, timeout: int = 15) -> list[str]:
     if parsed.scheme.lower() != "https" or not parsed.netloc:
         raise ValueError(f"Best trackers URL must use HTTPS: '{clean_url}'")
 
-    with urllib.request.urlopen(clean_url, timeout=timeout) as resp:
+    with urllib.request.urlopen(clean_url, timeout=timeout) as resp:  # noqa: S310
         raw = resp.read(MAX_TRACKERS_RESPONSE_BYTES + 1)
         if len(raw) > MAX_TRACKERS_RESPONSE_BYTES:
             raise ValueError("Best trackers response exceeds maximum allowed size.")
@@ -235,7 +235,7 @@ def create_torrent(spec: TorrentSpec) -> tuple[Path, dict[str, Any], int]:
         info["file tree"] = build_file_tree(entries, is_single_file)
 
     if include_v1:
-        assert v1_pieces is not None
+        assert v1_pieces is not None  # noqa: S101
         info["pieces"] = v1_pieces
         if is_single_file:
             info["length"] = total_size
