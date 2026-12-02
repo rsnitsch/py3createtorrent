@@ -70,6 +70,3 @@ line-length = 120
 
 [tool.ruff.lint]
 ignore = ["C408", "UP031", "SIM102"]
-
-[tool.poe]
-include = "poe_tasks.toml"
