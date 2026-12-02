@@ -329,7 +329,7 @@ def _run(argv: list[str] | None = None) -> None:
     try:
         magnet_spec = parse_magnet_uri_spec(args.magnet)
         output_path, metainfo, total_size = create_torrent(spec)
-    except (OSError, ValueError, urllib.error.URLError) as exc:
+    except (urllib.error.URLError, OSError, ValueError) as exc:
         logger.error("%s", exc)
         sys.exit(1)
 
