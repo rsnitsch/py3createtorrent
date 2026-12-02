@@ -15,12 +15,21 @@ expr = "webbrowser.open(pathlib.Path('docs/build/html/index.html').resolve().as_
 imports = ["pathlib", "webbrowser"]
 help = "Open Sphinx HTML documentation"
 
+[tool.poe.tasks.lint]
+sequence = [
+    {"cmd" = "pyrefly check"},
+    {"cmd" = "ruff check"}
+]
+ignore_fail = "return_non_zero"
+help = "Run pyrefly and ruff checks"
+
 [tool.poe.tasks.publish]
 cmd = "uv publish --username __token__ --keyring-provider subprocess"
 help = "Publish to PyPI"
 
 [tool.poe.tasks.release-start]
 sequence = [
+    {ref = "lint"},
     {ref = "test-all"},
     {cmd = "git flow release start $version"},
     {cmd = "uv version $version"},
