@@ -4,6 +4,7 @@ Copyright (C) 2010-2026 Robert Nitsch
 Licensed according to LGPL v3.
 """
 
+import datetime
 import re
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -71,5 +72,5 @@ class TorrentSpec:
     name: str | None = None
     comment: str | None = None
     source: str | None = None
-    date: int | str | None = None
+    date: datetime.datetime | None = None
     created_by: bool = True

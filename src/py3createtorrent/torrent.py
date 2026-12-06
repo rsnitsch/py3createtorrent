@@ -4,10 +4,8 @@ Copyright (C) 2010-2026 Robert Nitsch
 Licensed according to LGPL v3.
 """
 
-import datetime
 import logging
 import re
-import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -61,61 +59,6 @@ def resolve_trackers(raw_trackers: list[str], best_trackers_url: str) -> list[st
 
     # Deduplicate preserving order
     return list(dict.fromkeys(resolved))
-
-
-def parse_date(value: int | str | None) -> int | None:
-    """
-    Parse a date specification into a UTC Unix timestamp, or None if disabled.
-    Accepts 'now', 'disabled', non-negative Unix timestamps, or ISO 8601 strings.
-    Legacy magic values -1 ('now') and -2 ('disabled') are accepted with a deprecation warning.
-    """
-    if value is None:
-        return None
-
-    # Deprecated legacy magic values from v1.x
-    if value == -1 or (isinstance(value, str) and value.strip() == "-1"):
-        logger.warning(
-            "Passing '-1' to '-d' / '--date' is deprecated and will be removed in a future release. "
-            "Use 'now' (or omit the option) instead."
-        )
-        return int(time.time())
-
-    if value == -2 or (isinstance(value, str) and value.strip() == "-2"):
-        logger.warning(
-            "Passing '-2' to '-d' / '--date' is deprecated and will be removed in a future release. "
-            "Use 'disabled' instead."
-        )
-        return None
-
-    if isinstance(value, int):
-        if value < 0:
-            raise ValueError(f"Invalid date: Negative timestamp values are not allowed (got {value}).")
-        return value
-
-    normalized = value.strip().lower()
-    if normalized == "now":
-        return int(time.time())
-    if normalized == "disabled":
-        return None
-
-    # Keep support for raw Unix timestamps for power users and scripts
-    if normalized.isdigit():
-        return int(normalized)
-
-    try:
-        # Python 3.11+ natively supports YYYY-MM-DD, YYYY-MM-DD HH:MM[:SS], 'T', 'Z', and offsets
-        dt = datetime.datetime.fromisoformat(value.strip())
-    except ValueError as exc:
-        raise ValueError(
-            f"Invalid date '{value}'. Expected 'now', 'disabled', a Unix timestamp, "
-            "or an ISO 8601 date (e.g. '2026-11-28 14:30')."
-        ) from exc
-
-    # Naive datetimes are interpreted in the local system timezone and converted to UTC
-    timestamp = int(dt.timestamp())
-    if timestamp < 0:
-        raise ValueError(f"Invalid date '{value}': Dates before 1970-01-01 UTC are not supported.")
-    return timestamp
 
 
 def parse_nodes(raw_nodes: list[str], private: bool) -> list[list[str | int]]:
@@ -266,8 +209,10 @@ def create_torrent(spec: TorrentSpec) -> tuple[Path, dict[str, Any], int]:
     if spec.created_by:
         metainfo["created by"] = f"py3createtorrent v{__version__}"
 
-    creation_date = parse_date(spec.date)
-    if creation_date is not None:
+    if spec.date is not None:
+        creation_date = int(spec.date.timestamp())
+        if creation_date < 0:
+            raise ValueError(f"Invalid date '{spec.date}': Dates before 1970-01-01 UTC are not supported.")
         metainfo["creation date"] = creation_date
 
     if spec.comment:

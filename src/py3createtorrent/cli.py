@@ -21,6 +21,47 @@ from .torrent import create_torrent
 logger = logging.getLogger(__name__)
 
 
+def parse_date(value: str) -> datetime.datetime | None:
+    """
+    Parse a CLI date specification into a datetime object, or None if disabled.
+    """
+    normalized = value.strip().lower()
+
+    if normalized == "-1":
+        logger.warning(
+            "Passing '-1' to '-d' / '--date' is deprecated and will be removed in a future release. "
+            "Use 'now' (or omit the option) instead."
+        )
+        return datetime.datetime.now(datetime.UTC)
+
+    if normalized == "-2":
+        logger.warning(
+            "Passing '-2' to '-d' / '--date' is deprecated and will be removed in a future release. "
+            "Use 'disabled' instead."
+        )
+        return None
+
+    if normalized == "now":
+        return datetime.datetime.now(datetime.UTC)
+    if normalized == "disabled":
+        return None
+
+    if normalized.isdigit():
+        return datetime.datetime.fromtimestamp(int(normalized), tz=datetime.UTC)
+
+    try:
+        dt = datetime.datetime.fromisoformat(value.strip())
+    except ValueError as exc:
+        raise ValueError(
+            f"Invalid date '{value}'. Expected 'now', 'disabled', a Unix timestamp, "
+            "or an ISO 8601 date (e.g. '2026-11-28 14:30')."
+        ) from exc
+
+    if dt.timestamp() < 0:
+        raise ValueError(f"Invalid date '{value}': Dates before 1970-01-01 UTC are not supported.")
+    return dt
+
+
 def print_summary(
     output_path: Path,
     metainfo: dict[str, Any],
@@ -317,29 +358,28 @@ def _run(argv: list[str] | None = None) -> None:
             "Use '--overwrite' instead."
         )
 
-    spec = TorrentSpec(
-        target=args.target,
-        trackers=args.trackers,
-        best_trackers_url=args.best_trackers_url,
-        nodes=args.nodes,
-        webseeds=args.webseeds,
-        exclude=args.exclude,
-        exclude_pattern=args.exclude_pattern,
-        exclude_pattern_ci=args.exclude_pattern_ci,
-        piece_length=args.piece_length,
-        private=args.private,
-        protocol=args.protocol,
-        threads=args.threads,
-        output=args.output,
-        overwrite=args.overwrite or args.force,
-        name=args.name,
-        comment=args.comment,
-        source=args.source,
-        date=args.date,
-        created_by=not args.no_created_by,
-    )
-
     try:
+        spec = TorrentSpec(
+            target=args.target,
+            trackers=args.trackers,
+            best_trackers_url=args.best_trackers_url,
+            nodes=args.nodes,
+            webseeds=args.webseeds,
+            exclude=args.exclude,
+            exclude_pattern=args.exclude_pattern,
+            exclude_pattern_ci=args.exclude_pattern_ci,
+            piece_length=args.piece_length,
+            private=args.private,
+            protocol=args.protocol,
+            threads=args.threads,
+            output=args.output,
+            overwrite=args.overwrite or args.force,
+            name=args.name,
+            comment=args.comment,
+            source=args.source,
+            date=parse_date(args.date),
+            created_by=not args.no_created_by,
+        )
         magnet_spec = parse_magnet_uri_spec(args.magnet)
         output_path, metainfo, total_size = create_torrent(spec)
     except (urllib.error.URLError, OSError, ValueError) as exc:

@@ -3,8 +3,10 @@
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import io
+import logging
 import urllib.request
 
 import pytest
@@ -19,6 +21,7 @@ from py3createtorrent import (
     resolve_trackers,
 )
 from py3createtorrent._version import _get_version  # type: ignore
+from py3createtorrent.cli import parse_date
 from py3createtorrent.torrent import MAX_TRACKERS_RESPONSE_BYTES
 
 
@@ -75,6 +78,90 @@ def test_merkle_root_two_leaves() -> None:
     b = hashlib.sha256(b"b", usedforsecurity=False).digest()
     expected = hashlib.sha256(a + b, usedforsecurity=False).digest()
     assert merkle_root([a, b]) == expected
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        pytest.param("0", datetime.datetime(1970, 1, 1, 0, 0, tzinfo=datetime.UTC), id="str_epoch_zero"),
+        pytest.param("1337", datetime.datetime.fromtimestamp(1337, tz=datetime.UTC), id="str_timestamp"),
+        pytest.param(" 1337 ", datetime.datetime.fromtimestamp(1337, tz=datetime.UTC), id="str_timestamp_whitespace"),
+        pytest.param(
+            "2026-11-28T14:30:00Z",
+            datetime.datetime(2026, 11, 28, 14, 30, 0, tzinfo=datetime.UTC),
+            id="iso_utc_z",
+        ),
+        pytest.param(
+            "2026-11-28T15:30:00+01:00",
+            datetime.datetime(2026, 11, 28, 14, 30, 0, tzinfo=datetime.UTC),
+            id="iso_with_offset",
+        ),
+        pytest.param(
+            "2026-11-28 14:30",
+            datetime.datetime(2026, 11, 28, 14, 30),
+            id="iso_local_minutes",
+        ),
+        pytest.param(
+            "2026-11-28",
+            datetime.datetime(2026, 11, 28),
+            id="iso_local_date_only",
+        ),
+    ],
+)
+def test_parse_date_valid(raw: str, expected: datetime.datetime) -> None:
+    result = parse_date(raw)
+    assert result is not None
+    assert int(result.timestamp()) == int(expected.timestamp())
+
+
+def test_parse_date_now() -> None:
+    before = datetime.datetime.now(datetime.UTC)
+    result = parse_date("now")
+    after = datetime.datetime.now(datetime.UTC)
+
+    assert result is not None
+    assert before <= result <= after
+
+
+@pytest.mark.parametrize("raw", ["disabled", " DISABLED "])
+def test_parse_date_disabled(raw: str) -> None:
+    assert parse_date(raw) is None
+
+
+@pytest.mark.parametrize("raw", ["-1", " -1 "])
+def test_parse_date_deprecated_now(raw: str, caplog: pytest.LogCaptureFixture) -> None:
+    before = datetime.datetime.now(datetime.UTC)
+    with caplog.at_level(logging.WARNING):
+        result = parse_date(raw)
+    after = datetime.datetime.now(datetime.UTC)
+
+    assert result is not None
+    assert before <= result <= after
+    assert "deprecated" in caplog.text
+
+
+@pytest.mark.parametrize("raw", ["-2", " -2 "])
+def test_parse_date_deprecated_disabled(raw: str, caplog: pytest.LogCaptureFixture) -> None:
+    with caplog.at_level(logging.WARNING):
+        result = parse_date(raw)
+
+    assert result is None
+    assert "deprecated" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "invalid_date",
+    [
+        pytest.param("-3", id="negative_str"),
+        pytest.param("", id="empty_str"),
+        pytest.param("not-a-date", id="garbage_str"),
+        pytest.param("2026-13-45", id="invalid_calendar_date"),
+        pytest.param("1969-12-31T23:59:59Z", id="before_unix_epoch"),
+    ],
+)
+def test_parse_date_invalid(invalid_date: str) -> None:
+    with pytest.raises(ValueError, match="Invalid date"):
+        parse_date(invalid_date)
 
 
 def test_parse_nodes_valid() -> None:
