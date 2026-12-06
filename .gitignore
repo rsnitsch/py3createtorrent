@@ -1,10 +1,12 @@
 __pycache__
+.idea/
+.venv/
+.venvs/
 docs/build/
 build/
 dist/
 src/py3createtorrent.egg-info
 tests/testdata/
-.idea/
 benchmark.json
 benchmark.md
 benchmark.rst

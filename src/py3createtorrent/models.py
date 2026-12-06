@@ -4,6 +4,7 @@ Copyright (C) 2010-2026 Robert Nitsch
 Licensed according to LGPL v3.
 """
 
+import datetime
 import re
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -64,12 +65,12 @@ class TorrentSpec:
     exclude_pattern_ci: list[str] = field(default_factory=list[str])
     piece_length: int = 0
     private: bool = False
-    protocol: ProtocolVersion = ProtocolVersion.HYBRID
+    protocol: ProtocolVersion = ProtocolVersion.V1
     threads: int | None = None
     output: Path | None = None
     overwrite: bool = False
     name: str | None = None
     comment: str | None = None
     source: str | None = None
-    date: int | str | None = None
+    date: datetime.datetime | None = None
     created_by: bool = True

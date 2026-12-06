@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from bencodepy import encode as bencode
+from bencodepy import bencode
 
 from py3createtorrent import (
     DEFAULT_MAGNET_SPEC,
@@ -120,8 +120,8 @@ def test_build_magnet_uri_protocols_xt_only(sample_file: Path, tmp_path: Path, p
     _, metainfo, _ = create_torrent(spec)
 
     info_bencoded: bytes = bencode(metainfo["info"])  # type: ignore[no-untyped-call]
-    v1_hash = hashlib.sha1(info_bencoded).hexdigest()
-    v2_hash = hashlib.sha256(info_bencoded).hexdigest()
+    v1_hash = hashlib.sha1(info_bencoded, usedforsecurity=False).hexdigest()
+    v2_hash = hashlib.sha256(info_bencoded, usedforsecurity=False).hexdigest()
 
     uri = build_magnet_uri(metainfo, MagnetUriSpec())
 

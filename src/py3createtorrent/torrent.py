@@ -4,15 +4,14 @@ Copyright (C) 2010-2026 Robert Nitsch
 Licensed according to LGPL v3.
 """
 
-import datetime
 import logging
 import re
-import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
 
-from bencodepy import encode as bencode
+from bencodepy import bencode
 
 from ._version import __version__
 from .filesystem import compile_exclude_rules, resolve_output_path, scan_target
@@ -20,6 +19,22 @@ from .hashing import calculate_piece_length, hash_files, is_power_of_two
 from .models import KIB, NAME_PATTERN, SOURCE_PATTERN, FileEntry, ProtocolVersion, TorrentSpec
 
 logger = logging.getLogger(__name__)
+
+
+MAX_TRACKERS_RESPONSE_BYTES = 1 * 1024 * 1024  # 1 MiB
+
+
+def _fetch_best_trackers(url: str, timeout: int = 15) -> list[str]:
+    clean_url = url.strip()
+    parsed = urllib.parse.urlparse(clean_url)
+    if parsed.scheme.lower() != "https" or not parsed.netloc:
+        raise ValueError(f"Best trackers URL must use HTTPS: '{clean_url}'")
+
+    with urllib.request.urlopen(clean_url, timeout=timeout) as resp:  # noqa: S310
+        raw = resp.read(MAX_TRACKERS_RESPONSE_BYTES + 1)
+        if len(raw) > MAX_TRACKERS_RESPONSE_BYTES:
+            raise ValueError("Best trackers response exceeds maximum allowed size.")
+        return [line.strip() for line in raw.decode("utf-8").splitlines() if line.strip()]
 
 
 def resolve_trackers(raw_trackers: list[str], best_trackers_url: str) -> list[str]:
@@ -37,53 +52,13 @@ def resolve_trackers(raw_trackers: list[str], best_trackers_url: str) -> list[st
                 if not best_trackers_url.strip():
                     raise ValueError("Best trackers URL must not be empty.")
                 logger.debug("Fetching top %d trackers from %s", count, best_trackers_url)
-                with urllib.request.urlopen(best_trackers_url.strip(), timeout=15) as resp:
-                    lines = [line.strip() for line in resp.read().decode("utf-8").splitlines() if line.strip()]
+                lines = _fetch_best_trackers(best_trackers_url)
                 resolved.extend(lines[:count])
         else:
             resolved.append(tracker.strip())
 
     # Deduplicate preserving order
     return list(dict.fromkeys(resolved))
-
-
-def parse_date(value: int | str | None) -> int | None:
-    """
-    Parse a date specification into a UTC Unix timestamp, or None if disabled.
-    Accepts 'now', 'disabled', non-negative Unix timestamps, or ISO 8601 strings.
-    """
-    if value is None:
-        return None
-
-    if isinstance(value, int):
-        if value < 0:
-            raise ValueError(f"Invalid date: Negative timestamp values are not allowed (got {value}).")
-        return value
-
-    normalized = value.strip().lower()
-    if normalized == "now":
-        return int(time.time())
-    if normalized == "disabled":
-        return None
-
-    # Keep support for raw Unix timestamps for power users and scripts
-    if normalized.isdigit():
-        return int(normalized)
-
-    try:
-        # Python 3.11+ natively supports YYYY-MM-DD, YYYY-MM-DD HH:MM[:SS], 'T', 'Z', and offsets
-        dt = datetime.datetime.fromisoformat(value.strip())
-    except ValueError as exc:
-        raise ValueError(
-            f"Invalid date '{value}'. Expected 'now', 'disabled', a Unix timestamp, "
-            "or an ISO 8601 date (e.g. '2026-11-28 14:30')."
-        ) from exc
-
-    # Naive datetimes are interpreted in the local system timezone and converted to UTC
-    timestamp = int(dt.timestamp())
-    if timestamp < 0:
-        raise ValueError(f"Invalid date '{value}': Dates before 1970-01-01 UTC are not supported.")
-    return timestamp
 
 
 def parse_nodes(raw_nodes: list[str], private: bool) -> list[list[str | int]]:
@@ -219,7 +194,7 @@ def create_torrent(spec: TorrentSpec) -> tuple[Path, dict[str, Any], int]:
         info["file tree"] = build_file_tree(entries, is_single_file)
 
     if include_v1:
-        assert v1_pieces is not None
+        assert v1_pieces is not None  # noqa: S101
         info["pieces"] = v1_pieces
         if is_single_file:
             info["length"] = total_size
@@ -234,8 +209,10 @@ def create_torrent(spec: TorrentSpec) -> tuple[Path, dict[str, Any], int]:
     if spec.created_by:
         metainfo["created by"] = f"py3createtorrent v{__version__}"
 
-    creation_date = parse_date(spec.date)
-    if creation_date is not None:
+    if spec.date is not None:
+        creation_date = int(spec.date.timestamp())
+        if creation_date < 0:
+            raise ValueError(f"Invalid date '{spec.date}': Dates before 1970-01-01 UTC are not supported.")
         metainfo["creation date"] = creation_date
 
     if spec.comment:

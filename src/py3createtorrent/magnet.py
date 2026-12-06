@@ -9,7 +9,7 @@ import re
 import urllib.parse
 from typing import Any
 
-from bencodepy import encode as bencode
+from bencodepy import bencode
 
 from .models import MagnetField, MagnetSpecItem, MagnetUriSpec
 
@@ -112,7 +112,7 @@ def build_magnet_uri(metainfo: dict[str, Any], spec: MagnetUriSpec) -> str:
     """
     info = metainfo.get("info")
     if not isinstance(info, dict):
-        raise ValueError("Metainfo dictionary is missing a valid 'info' dictionary.")
+        raise ValueError("Metainfo dictionary is missing a valid 'info' dictionary.")  # noqa: TRY004
 
     info_bencoded: bytes = bencode(info)  # type: ignore[no-untyped-call]
     has_v1 = "pieces" in info
@@ -125,10 +125,10 @@ def build_magnet_uri(metainfo: dict[str, Any], spec: MagnetUriSpec) -> str:
 
     # 1. Exact Topic (xt) - always included first
     if has_v1:
-        v1_hash = hashlib.sha1(info_bencoded).hexdigest()
+        v1_hash = hashlib.sha1(info_bencoded, usedforsecurity=False).hexdigest()
         params.append(f"xt=urn:btih:{v1_hash}")
     if has_v2:
-        v2_hash = hashlib.sha256(info_bencoded).hexdigest()
+        v2_hash = hashlib.sha256(info_bencoded, usedforsecurity=False).hexdigest()
         # 1220 is the multihash prefix for SHA-256 (0x12) with 32-byte digest (0x20)
         params.append(f"xt=urn:btmh:1220{v2_hash}")
 

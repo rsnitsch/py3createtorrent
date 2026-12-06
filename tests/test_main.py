@@ -1,11 +1,60 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import pytest
 
 from py3createtorrent import main
+
+
+@pytest.mark.parametrize("flag", ["-f", "--force"])
+def test_main_deprecated_force_overwrites_and_warns(
+    sample_file: Path,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    flag: str,
+) -> None:
+    output_path = tmp_path / "existing.torrent"
+    output_path.write_bytes(b"original content")
+
+    with caplog.at_level(logging.WARNING):
+        main([str(sample_file), "--output", str(output_path), flag])
+
+    assert output_path.read_bytes() != b"original content"
+    assert "deprecated" in caplog.text
+    assert "--overwrite" in caplog.text
+
+
+def test_main_help_hides_deprecated_force(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(["--help"])
+    assert exc_info.value.code == 0
+
+    help_output = capsys.readouterr().out
+    assert "--force" not in help_output
+    assert " -f" not in help_output
+
+
+def test_main_deprecated_date_disabled(
+    sample_file: Path,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    with caplog.at_level(logging.WARNING):
+        main([str(sample_file), "--output", str(tmp_path), "-d", "-2"])
+
+    captured = capsys.readouterr()
+    assert "Creation date:       (none)" in captured.out
+    assert "deprecated" in caplog.text
+
+
+def test_main_invalid_date_exits(sample_file: Path, tmp_path: Path) -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main([str(sample_file), "--output", str(tmp_path), "--date", "not-a-date"])
+    assert exc_info.value.code == 1
 
 
 def test_main_magnet_option(sample_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

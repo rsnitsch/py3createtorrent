@@ -7,7 +7,7 @@ Licensed according to LGPL v3.
 """
 
 from ._version import __version__
-from .cli import main, parse_args, print_summary
+from .cli import main, parse_args, parse_date, print_summary
 from .filesystem import compile_exclude_rules, resolve_output_path, scan_target
 from .hashing import calculate_piece_length, hash_files, is_power_of_two, merkle_root
 from .magnet import build_magnet_uri, parse_magnet_uri_spec
@@ -27,7 +27,7 @@ from .models import (
     ProtocolVersion,
     TorrentSpec,
 )
-from .torrent import build_file_tree, create_torrent, parse_date, parse_nodes, resolve_trackers
+from .torrent import build_file_tree, create_torrent, parse_nodes, resolve_trackers
 
 __all__ = [
     "BLOCK_SIZE",

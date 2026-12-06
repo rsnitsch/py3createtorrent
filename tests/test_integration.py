@@ -14,8 +14,7 @@ from pathlib import Path
 from typing import TypeAlias, cast
 
 import pytest
-from bencodepy import decode as bdecode
-from bencodepy import encode as bencode
+from bencodepy import bdecode, bencode
 
 try:
     import libtorrent as lt
@@ -124,7 +123,7 @@ def verify_bencode_invariants(torrent_path: Path, protocol: ProtocolVersion, is_
     assert isinstance(piece_length, int) and piece_length > 0, "Invalid 'piece length'"
 
     if protocol in (ProtocolVersion.V1, ProtocolVersion.HYBRID):
-        logger.debug("v1 infohash: %s", hashlib.sha1(info_bencoded).hexdigest())
+        logger.debug("v1 infohash: %s", hashlib.sha1(info_bencoded, usedforsecurity=False).hexdigest())
         pieces = info.get(b"pieces")
         assert isinstance(pieces, bytes) and len(pieces) % 20 == 0
 
@@ -170,7 +169,7 @@ def verify_bencode_invariants(torrent_path: Path, protocol: ProtocolVersion, is_
         assert b"files" not in info
 
     if protocol in (ProtocolVersion.V2, ProtocolVersion.HYBRID):
-        logger.debug("v2 infohash: %s", hashlib.sha256(info_bencoded).hexdigest())
+        logger.debug("v2 infohash: %s", hashlib.sha256(info_bencoded, usedforsecurity=False).hexdigest())
         assert info.get(b"meta version") == 2
         file_tree = info.get(b"file tree")
         piece_layers = meta.get(b"piece layers")
