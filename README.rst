@@ -39,7 +39,7 @@ py3createtorrent
    :target: https://www.gnu.org/licenses/lgpl-3.0
    :alt: License: LGPL v3
 
-Create torrents via command line — classic v1, modern v2 or hybrid (BEP 52).
+Create torrents via command line - classic v1, modern v2 or hybrid (BEP 52).
 
 Features
 --------

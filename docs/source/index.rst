@@ -6,7 +6,7 @@
 py3createtorrent
 ================
 
-*Create torrents via command line — classic v1, modern v2 or hybrid (BEP 52).*
+*Create torrents via command line - classic v1, modern v2 or hybrid (BEP 52).*
 
 Contents
 --------
