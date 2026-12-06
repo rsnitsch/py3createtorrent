@@ -19,8 +19,7 @@ Version 2.0.0
   and ``disabled`` (replacing the magic values ``-1`` and ``-2``), in addition to non-negative UNIX timestamps.
 - changed: ``--exclude-pattern`` and ``--exclude-pattern-ci`` now match against POSIX-normalized paths relative to
   the target root instead of absolute system paths.
-- changed: reorganized ``--help`` CLI options into logical sections for improved readability (all existing flags remain
-  compatible).
+- changed: reorganized ``--help`` CLI options into logical sections for improved readability.
 - changed: summary prints output path of the created ``.torrent`` file instead of the `name` field stored in the torrent
 - changed: summary now lists all trackers in a unified ``Trackers`` field in their actual order instead of splitting
   them into ``Primary tracker`` and alphabetically sorted ``Backup trackers``.
