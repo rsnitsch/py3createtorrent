@@ -20,7 +20,7 @@ Version 2.0.0
 - changed: ``--exclude-pattern`` and ``--exclude-pattern-ci`` now match against POSIX-normalized paths relative to
   the target root instead of absolute system paths.
 - changed: reorganized ``--help`` CLI options into logical sections for improved readability.
-- changed: summary prints output path of the created ``.torrent`` file instead of the `name` field stored in the torrent
+- changed: summary prints output path of the created ``.torrent`` file instead of the ``name`` field stored in the torrent.
 - changed: summary now lists all trackers in a unified ``Trackers`` field in their actual order instead of splitting
   them into ``Primary tracker`` and alphabetically sorted ``Backup trackers``.
 - deprecated: ``-f`` / ``--force`` (use ``--overwrite`` instead) and magic values ``-1`` / ``-2`` for
@@ -30,6 +30,10 @@ Version 2.0.0
 - removed: configuration file support (``.py3createtorrent.cfg`` / ``--config``) and tracker abbreviations in favor
   of explicit CLI options.
 - removed: support for Python versions older than 3.11.
+- security: enforce HTTPS for the connection to ``--best-trackers-url`` and load at most 1 MiB.
+- security: hardened project against supply-chain attacks (``uv.exclude-newer = "3d"``, workflows use pinned versions
+  for GitHub Actions and minimized permissions).
+- security: switched to PyPI publishing via GitHub workflow and deleted/disabled the obsolete PyPI API token.
 - for developers:
 
   - complete rewrite using Python 3.11+ features (``pathlib``, ``dataclasses``, ``StrEnum``) and an
