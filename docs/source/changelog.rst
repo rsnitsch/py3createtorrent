@@ -24,7 +24,10 @@ Version 2.0.0
 - changed: summary prints output path of the created ``.torrent`` file instead of the `name` field stored in the torrent
 - changed: summary now lists all trackers in a unified ``Trackers`` field in their actual order instead of splitting
   them into ``Primary tracker`` and alphabetically sorted ``Backup trackers``.
-- removed: options ``--md5``, ``-f`` / ``--force``.
+- deprecated: ``-f`` / ``--force`` (use ``--overwrite`` instead) and magic values ``-1`` / ``-2`` for
+  ``-d`` / ``--date`` (use ``now`` / ``disabled`` instead). They remain temporarily supported for smoother
+  upgrades from 1.2, are hidden from ``--help``, emit a deprecation warning, and will be removed in a future release.
+- removed: option ``--md5``.
 - removed: configuration file support (``.py3createtorrent.cfg`` / ``--config``) and tracker abbreviations in favor
   of explicit CLI options.
 - removed: support for Python versions older than 3.11.

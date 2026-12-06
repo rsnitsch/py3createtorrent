@@ -67,8 +67,24 @@ def parse_date(value: int | str | None) -> int | None:
     """
     Parse a date specification into a UTC Unix timestamp, or None if disabled.
     Accepts 'now', 'disabled', non-negative Unix timestamps, or ISO 8601 strings.
+    Legacy magic values -1 ('now') and -2 ('disabled') are accepted with a deprecation warning.
     """
     if value is None:
+        return None
+
+    # Deprecated legacy magic values from v1.x
+    if value == -1 or (isinstance(value, str) and value.strip() == "-1"):
+        logger.warning(
+            "Passing '-1' to '-d' / '--date' is deprecated and will be removed in a future release. "
+            "Use 'now' (or omit the option) instead."
+        )
+        return int(time.time())
+
+    if value == -2 or (isinstance(value, str) and value.strip() == "-2"):
+        logger.warning(
+            "Passing '-2' to '-d' / '--date' is deprecated and will be removed in a future release. "
+            "Use 'disabled' instead."
+        )
         return None
 
     if isinstance(value, int):

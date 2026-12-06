@@ -95,11 +95,45 @@ def test_date_disabled(sample_file: Path, tmp_path: Path, date_input: str | None
     assert "creation date" not in metainfo
 
 
+@pytest.mark.parametrize("date_input", [-1, "-1", " -1 "])
+def test_date_deprecated_now(
+    sample_file: Path,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    date_input: int | str,
+) -> None:
+    before = int(time.time())
+    spec = TorrentSpec(target=sample_file, output=tmp_path, date=date_input)
+    with caplog.at_level(logging.WARNING):
+        _, metainfo, _ = create_torrent(spec)
+    after = int(time.time())
+
+    creation_date = metainfo.get("creation date")
+    assert isinstance(creation_date, int)
+    assert before <= creation_date <= after
+    assert "deprecated" in caplog.text
+
+
+@pytest.mark.parametrize("date_input", [-2, "-2", " -2 "])
+def test_date_deprecated_disabled(
+    sample_file: Path,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    date_input: int | str,
+) -> None:
+    spec = TorrentSpec(target=sample_file, output=tmp_path, date=date_input)
+    with caplog.at_level(logging.WARNING):
+        _, metainfo, _ = create_torrent(spec)
+
+    assert "creation date" not in metainfo
+    assert "deprecated" in caplog.text
+
+
 @pytest.mark.parametrize(
     "invalid_date",
     [
-        pytest.param(-1, id="negative_int"),
-        pytest.param("-1", id="negative_str"),
+        pytest.param(-3, id="negative_int"),
+        pytest.param("-3", id="negative_str"),
         pytest.param("", id="empty_str"),
         pytest.param("not-a-date", id="garbage_str"),
         pytest.param("2026-13-45", id="invalid_calendar_date"),

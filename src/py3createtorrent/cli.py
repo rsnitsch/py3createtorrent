@@ -111,6 +111,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Overwrite existing .torrent files instead of aborting.",
     )
     core_group.add_argument(
+        "-f",
+        "--force",
+        action="store_true",
+        default=False,
+        help=argparse.SUPPRESS,
+    )
+    core_group.add_argument(
         "--protocol",
         type=ProtocolVersion,
         choices=list(ProtocolVersion),
@@ -304,6 +311,12 @@ def _run(argv: list[str] | None = None) -> None:
 
     logger.debug("py3createtorrent version: %s", __version__)
 
+    if args.force:
+        logger.warning(
+            "The '-f' / '--force' option is deprecated and will be removed in a future release. "
+            "Use '--overwrite' instead."
+        )
+
     spec = TorrentSpec(
         target=args.target,
         trackers=args.trackers,
@@ -318,7 +331,7 @@ def _run(argv: list[str] | None = None) -> None:
         protocol=args.protocol,
         threads=args.threads,
         output=args.output,
-        overwrite=args.overwrite,
+        overwrite=args.overwrite or args.force,
         name=args.name,
         comment=args.comment,
         source=args.source,
