@@ -65,7 +65,7 @@ class TorrentSpec:
     exclude_pattern_ci: list[str] = field(default_factory=list[str])
     piece_length: int = 0
     private: bool = False
-    protocol: ProtocolVersion = ProtocolVersion.HYBRID
+    protocol: ProtocolVersion = ProtocolVersion.V1
     threads: int | None = None
     output: Path | None = None
     overwrite: bool = False

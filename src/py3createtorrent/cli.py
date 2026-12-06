@@ -162,8 +162,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--protocol",
         type=ProtocolVersion,
         choices=list(ProtocolVersion),
-        default=ProtocolVersion.HYBRID,
-        help="BitTorrent protocol version to generate. [default: hybrid]",
+        default=ProtocolVersion.V1,
+        help="BitTorrent protocol version to generate. [default: v1]",
     )
     core_group.add_argument(
         "-p",

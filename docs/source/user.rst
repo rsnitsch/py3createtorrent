@@ -32,13 +32,13 @@ Protocol version (``--protocol``)
 
 Selects which BitTorrent protocol metadata is written to the ``.torrent`` file:
 
-- ``hybrid`` *(default)*: Generates a BEP 52 hybrid torrent compatible with both BitTorrent v1 and v2 clients.
-- ``v1``: Generates a classic BitTorrent v1 torrent (SHA-1 piece hashes only).
+- ``v1`` *(default)*: Generates a classic BitTorrent v1 torrent (SHA-1 piece hashes only).
 - ``v2``: Generates a pure BitTorrent v2 torrent (BEP 52 SHA-256 Merkle trees only).
+- ``hybrid``: Generates a BEP 52 hybrid torrent compatible with both BitTorrent v1 and v2 clients.
 
 Example::
 
-    py3createtorrent --protocol v2 my_data_folder/
+    py3createtorrent --protocol hybrid my_data_folder/
 
 Magnet URI (``--magnet``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^
