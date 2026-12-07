@@ -67,6 +67,18 @@ class BenchmarkResult:
 
 TOOL_SPECS: tuple[ToolSpec, ...] = (
     ToolSpec(
+        key="buildtorrent",
+        display_name="buildtorrent",
+        executables=("buildtorrent",),
+        version_args=("--version",),
+    ),
+    ToolSpec(
+        key="mktorrent",
+        display_name="mktorrent",
+        executables=("mktorrent",),
+        version_args=("-h",),
+    ),
+    ToolSpec(
         key="py3createtorrent",
         display_name="py3createtorrent",
         executables=("py3createtorrent",),
@@ -93,6 +105,12 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         key="torrenttools",
         display_name="torrenttools",
         executables=("torrenttools",),
+        version_args=("--version",),
+    ),
+    ToolSpec(
+        key="transmission-create",
+        display_name="transmission-create",
+        executables=("transmission-create",),
         version_args=("--version",),
     ),
 )
@@ -165,6 +183,14 @@ def build_tool_command(
         return f"{executable_prefix} {target_quoted} --threads {threads} --max-piece-size {piece_mib} -o {out}"
     if key == "torrenttools":
         return f"{executable_prefix} create {target_quoted} -l {piece_exp} -o {out} --threads {threads}"
+    if key == "mktorrent":
+        return f"{executable_prefix} -l {piece_exp} -t {threads} -o {out} {target_quoted}"
+    if key == "buildtorrent":
+        # buildtorrent is single-threaded, expects piece size in bytes, and requires a non-empty -a
+        return f"{executable_prefix} -a http://example.com -l {piece_bytes} {target_quoted} {out}"
+    if key == "transmission-create":
+        # transmission-create is single-threaded and expects piece size in KiB (-s)
+        return f"{executable_prefix} -s {piece_kib} -o {out} {target_quoted}"
 
     raise ValueError(f"Unsupported tool key: {key}")
 
