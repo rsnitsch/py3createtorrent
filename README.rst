@@ -155,26 +155,32 @@ Performance
 
 py3createtorrent v2.0 is one of the fastest torrent creation tools available.
 
-Here are the benchmark results for creating a torrent for a folder containing 10.5 GB in 101 files:
+Here are the benchmark results for creating a torrent for a 10GB file:
 
-============================= ================== ====== ======
-Command                       Mean Wall Time [s] Change Factor
-============================= ================== ====== ======
-``py3createtorrent v2.0.0a2`` 7.516 ± 0.137             1
-``mkbrr 1.28.0``              7.133 ± 0.063      -5.1%  0.95
-``torf-cli 5.2.1``            9.618 ± 0.096      +28.0% 1.28
-``torrenttools v0.6.2``       9.632 ± 0.051      +28.2% 1.28
-============================= ================== ====== ======
+.. benchmark-table-start
+
+============================== ================== ======= ======
+Command                        Mean Wall Time [s] Change  Factor
+============================== ================== ======= ======
+``mkbrr v1.30.0``              2.404 ± 0.034      -20.8%  0.79
+``py3createtorrent v2.0.0rc1`` 3.035 ± 0.172              1
+``mktorrent 1.1``              4.625 ± 0.208      +52.4%  1.52
+``torrenttools v0.6.2``        5.175 ± 0.142      +70.5%  1.71
+``torf-cli 5.2.1``             5.239 ± 0.324      +72.6%  1.73
+``transmission-create 4.1.1``  11.205 ± 0.093     +269.2% 3.69
+``buildtorrent 0.9.1``         17.535 ± 0.028     +477.8% 5.78
+============================== ================== ======= ======
+
+.. benchmark-table-end
 
 Plot:
 
 .. image:: ./docs/benchmark.png
    :alt: Plot of benchmark results
 
-System specs:
+The benchmarking code is in ``scripts/benchmark.py``. The script ``scripts/run_benchmark_for_readme.sh``
+shows how it was used. It was executed within WSL on a system with the following specs:
 
 - AMD Ryzen 7 7735HS (3.2 GHz, 8 cores)
 - 16 GB DDR5 RAM
 - Micron 2400 SSD
-
-The benchmarking code is in ``scripts/benchmark.ps1``.
