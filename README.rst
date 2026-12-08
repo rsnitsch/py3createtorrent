@@ -36,7 +36,7 @@ py3createtorrent
    :alt: Ruff
 
 .. |license| image:: https://img.shields.io/badge/License-LGPL_v3-blue.svg
-   :target: https://www.gnu.org/licenses/lgpl-3.0
+   :target: LICENSE
    :alt: License: LGPL v3
 
 Create torrents via command line - classic v1, modern v2 or hybrid (BEP 52).

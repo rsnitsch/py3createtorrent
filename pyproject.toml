@@ -4,6 +4,7 @@ version = "2.0.0rc1"
 description = "Create torrents via command line - classic v1, modern v2 or hybrid (BEP 52)."
 readme = "README.rst"
 license = "LGPL-3.0-or-later"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [
     { name = "Robert Nitsch", email = "mail@robertnitsch.de" },
